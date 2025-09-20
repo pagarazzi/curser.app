@@ -61,7 +61,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Outfit", "var(--font-sans)"],
+        sans: ["Space Grotesk", "var(--font-sans)"],
         serif: ["Fraunces", "var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },
