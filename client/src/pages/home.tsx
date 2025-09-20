@@ -109,10 +109,13 @@ export default function Home() {
 
           {/* Character */}
           <div className="relative z-10">
+            {/* Character Aura Ring */}
+            <div className="absolute inset-0 w-48 h-48 rounded-full bg-gradient-to-r from-primary/30 via-accent/30 to-primary/30 animate-pulse transform -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2"></div>
+            
             <img 
               src={characterImage} 
               alt="Mystical Character" 
-              className="w-32 h-32 object-contain drop-shadow-2xl" 
+              className="w-40 h-40 object-contain drop-shadow-2xl relative z-10" 
             />
           </div>
 
