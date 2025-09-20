@@ -15,18 +15,18 @@ export interface RitualImageRequest {
   ritualType: string;
 }
 
-// TikTok-style POV witch ritual prompts for authentic low-res aesthetic
-export function generateTikTokPOVPrompt(customerName: string, ritualType: string): string {
+// Ritual completion prompts for authentic low-res aesthetic
+export function generateRitualPrompt(customerName: string, ritualType: string): string {
   const basePrompts = {
-    "Love & Relationships": `First-person POV mobile camera shot of practitioner's hands holding a pink rose petal with "${customerName}" written in delicate cursive script with silver ink. Shot looks like a TikTok video - slightly shaky handheld camera movement, soft focus blur around edges, warm dim candlelight creating lens flares. Pink and red ritual candles burning in background out of focus. The image has that authentic mobile camera quality - slightly grainy, compressed, with natural camera shake blur. Fingers visible at bottom of frame holding the petal close to camera lens.`,
+    "Love & Relationships": `First-person view mobile camera shot of practitioner's hands holding a pink rose petal with "${customerName}" written in delicate cursive script with silver ink. Slightly shaky handheld camera movement, soft focus blur around edges, warm dim candlelight creating lens flares. Pink and red ritual candles burning in background out of focus. The image has that authentic mobile camera quality - slightly grainy, compressed, with natural camera shake blur. Fingers visible at bottom of frame holding the petal close to camera lens.`,
 
-    "Protection Ritual": `POV shot from witch practitioner's perspective looking down at their own tongue extended with coarse sea salt crystals spelling out "${customerName}" on the tip of tongue. Mobile phone camera aesthetic - low resolution, slightly blurred from natural hand movement, harsh LED phone flash creating stark shadows. The salt crystals catch the light with overexposed bright spots. Background shows dark ritual space barely visible. Shot has that raw TikTok authenticity - grainy, compressed video quality with slight motion blur.`,
+    "Protection Ritual": `View from witch practitioner's perspective looking down at their own tongue extended with coarse sea salt crystals spelling out "${customerName}" on the tip of tongue. Mobile phone camera aesthetic - low resolution, slightly blurred from natural hand movement, harsh LED phone flash creating stark shadows. The salt crystals catch the light with overexposed bright spots. Background shows dark ritual space barely visible. Shot has that raw authenticity - grainy, compressed video quality with slight motion blur.`,
 
-    "Prosperity & Abundance": `First-person POV mobile shot of practitioner's hands cupping gold coins with "${customerName}" engraved on each coin. Camera angle looking down from practitioner's perspective, slightly shaky handheld movement typical of TikTok videos. Green candle wax dripping in background, soft blur from phone camera auto-focus hunting. Image has compressed mobile video quality - slightly pixelated, with natural lens distortion and warm color temperature from candlelight mixing with phone flash.`,
+    "Prosperity & Abundance": `First-person view mobile shot of practitioner's hands cupping gold coins with "${customerName}" engraved on each coin. Camera angle looking down from practitioner's perspective, slightly shaky handheld movement. Green candle wax dripping in background, soft blur from phone camera auto-focus hunting. Image has compressed mobile video quality - slightly pixelated, with natural lens distortion and warm color temperature from candlelight mixing with phone flash.`,
 
-    "Healing & Wellness": `POV mobile camera shot from practitioner's viewpoint of their hands placing healing crystals in a circle with "${customerName}" written in purple salt in the center. Handheld phone camera with natural shake and movement blur. Sage smoke creates atmospheric haze that makes the auto-focus struggle, creating that authentic TikTok filming quality. Lighting is dim with phone flashlight creating harsh shadows and overexposed spots on the crystals. Low-res mobile compression artifacts visible.`,
+    "Healing & Wellness": `View from practitioner's viewpoint of their hands placing healing crystals in a circle with "${customerName}" written in purple salt in the center. Handheld phone camera with natural shake and movement blur. Sage smoke creates atmospheric haze that makes the auto-focus struggle, creating that authentic filming quality. Lighting is dim with phone flashlight creating harsh shadows and overexposed spots on the crystals. Low-res mobile compression artifacts visible.`,
 
-    "Clarity & Wisdom": `First-person POV shot of practitioner looking into a black scrying mirror with "${customerName}" appearing in mystical fog within the reflection. Mobile phone camera held at arm's length creating natural shake and slight blur. The mirror surface reflects the phone's LED flash creating lens glare. Background shows blurred candles and books. Image quality matches TikTok videos - slightly compressed, grainy, with that authentic handheld camera movement and automatic exposure adjustments.`
+    "Clarity & Wisdom": `First-person view of practitioner looking into a black scrying mirror with "${customerName}" appearing in mystical fog within the reflection. Mobile phone camera held at arm's length creating natural shake and slight blur. The mirror surface reflects the phone's LED flash creating lens glare. Background shows blurred candles and books. Image quality is slightly compressed, grainy, with that authentic handheld camera movement and automatic exposure adjustments.`
   };
 
   return basePrompts[ritualType as keyof typeof basePrompts] || basePrompts["Love & Relationships"];
@@ -38,7 +38,7 @@ export async function generateRitualImage(
   bookingId: string
 ): Promise<string> {
   try {
-    const prompt = generateTikTokPOVPrompt(customerName, ritualType);
+    const prompt = generateRitualPrompt(customerName, ritualType);
     
     // IMPORTANT: only this gemini model supports image generation
     const response = await ai.models.generateContent({

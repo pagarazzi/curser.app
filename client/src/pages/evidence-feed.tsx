@@ -86,7 +86,7 @@ function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { bo
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
         <div className="flex items-center space-x-1 text-white text-sm">
           <CheckCircle className="w-4 h-4" />
-          <span>TikTok-style POV ritual completed for {customerName}</span>
+          <span>Ritual completed for {customerName}</span>
         </div>
       </div>
     </div>
@@ -369,7 +369,7 @@ export default function EvidenceFeed() {
                       <div className="space-y-3">
                         <PreGeneratedRitualImage booking={booking} customerName={customerName} refreshTrigger={refreshTrigger} />
                         <p className="text-xs text-muted-foreground">
-                          ✨ Your personalized TikTok-style POV ritual with mystical energy channeled specifically for {customerName}
+                          ✨ Your personalized ritual with mystical energy channeled specifically for {customerName}
                         </p>
                       </div>
                     ) : (

@@ -229,7 +229,7 @@ export default function Profile() {
                   </h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Your first name will be incorporated into all future ritual delivery images, 
-                    creating authentic TikTok-style POV experiences with your name embedded in 
+                    creating authentic ritual experiences with your name embedded in 
                     mystical elements like salt crystals, rose petals, and gold coins.
                   </p>
                 </div>
