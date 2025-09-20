@@ -84,7 +84,7 @@ export default function Onboarding() {
             <Sparkles className="w-16 h-16 text-primary neon-glow" />
           </div>
           <div>
-            <h2 className="text-2xl font-serif font-bold text-foreground">Welcome to Curser ✨</h2>
+            <h2 className="text-2xl font-serif font-bold text-foreground">Welcome to Curser.app ✨</h2>
             <p className="text-muted-foreground mt-2">
               Connect with verified ritual practitioners for authentic mystical experiences
             </p>

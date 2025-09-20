@@ -25,7 +25,7 @@ export function AppShell({ children }: AppShellProps) {
                 <Moon className="w-4 h-4 text-white" />
               </div>
               <h1 className="text-xl font-serif font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                Curser
+                Curser.app
               </h1>
             </div>
             

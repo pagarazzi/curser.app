@@ -18,7 +18,7 @@ export default function Landing() {
           
           <div>
             <h1 className="text-3xl font-serif font-bold text-foreground mb-4">
-              Welcome to Curser ✨
+              Welcome to Curser.app ✨
             </h1>
             <p className="text-lg text-muted-foreground mb-6">
               Connect with verified ritual practitioners for authentic mystical experiences
