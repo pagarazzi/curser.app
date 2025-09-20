@@ -110,24 +110,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const userProfile = await storage.getUser(userId);
         const customerName = userProfile?.firstName || "Page";
         
-        console.log(`Generating ritual image for ${ritual.id} - ${ritualType} for ${customerName}`);
+        console.log(`🎨 Starting AI image generation for ${customerName} - ${ritualType} (${ritual.id})`);
         
-        // Trigger image generation in background - don't wait for completion
-        setTimeout(async () => {
-          try {
-            // Import the image generation service directly to avoid auth issues
-            const { generateRitualImage } = await import('./gemini-image-service');
-            console.log(`🎨 Starting AI image generation for ${customerName} - ${ritualType}`);
-            
-            const imagePath = await generateRitualImage(customerName, ritualType, ritual.id);
+        // Import and call image generation directly
+        const { generateRitualImage } = await import('./gemini-image-service');
+        
+        // Generate image asynchronously but don't block the response
+        generateRitualImage(customerName, ritualType, ritual.id)
+          .then((imagePath) => {
             console.log(`✨ Ritual image generated: ${imagePath}`);
-          } catch (err: any) {
-            console.log(`Image generation will continue in background for ${ritual.id}: ${err.message}`);
-          }
-        }, 100); // Small delay to ensure booking is saved first
+          })
+          .catch((err: any) => {
+            console.log(`Image generation failed for ${ritual.id}: ${err.message}`);
+          });
         
       } catch (imageError) {
-        console.log('Image generation will continue in background');
+        console.log(`Image generation setup failed: ${imageError}`);
       }
       
       console.log(`Ritual created: ${ritual.id} - ${ritualType} for client ${userId} with practitioner ${practitionerId}`);
