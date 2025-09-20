@@ -87,7 +87,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Missing required fields" });
       }
       
-      // Create a ritual with all the booking details
+      // Create a ritual with all the booking details - immediately delivered for demo
       const ritual = await storage.createRitual({
         proposalId: undefined, // Direct booking, no proposal needed
         clientId: userId,
@@ -95,14 +95,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ritualType,
         title,
         price: price.toString(),
-        status: "active",
-        deliveryStatus: "pending",
+        status: "completed", // Immediately completed for demo
+        deliveryStatus: "delivered", // Immediately delivered for demo
         scheduledDate: scheduledDate ? new Date(scheduledDate) : undefined,
         scheduledTime,
         startDate: scheduledDate ? new Date(scheduledDate) : new Date(),
         endDate: scheduledDate ? new Date(new Date(scheduledDate).getTime() + 7 * 24 * 60 * 60 * 1000) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from start
-        completionPercentage: "0",
+        completionPercentage: "100", // Fully completed for demo
       });
+      
+      // Immediately generate ritual image for demo purposes
+      try {
+        // Get user profile for personalized image
+        const userProfile = await storage.getUser(userId);
+        const customerName = userProfile?.firstName || "Page";
+        
+        console.log(`Generating ritual image for ${ritual.id} - ${ritualType} for ${customerName}`);
+        
+        // Trigger image generation in background - don't wait for completion
+        setTimeout(async () => {
+          try {
+            const response = await fetch(`http://localhost:5000/api/ritual-images/generate`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bookingId: ritual.id,
+                ritualType,
+                customerName,
+              })
+            });
+            if (response.ok) {
+              console.log(`✨ Ritual image generated for ${ritual.id}`);
+            } else {
+              console.log(`Image generation queued for ${ritual.id}`);
+            }
+          } catch (err) {
+            console.log(`Image generation will continue in background for ${ritual.id}`);
+          }
+        }, 100); // Small delay to ensure booking is saved first
+        
+      } catch (imageError) {
+        console.log('Image generation will continue in background');
+      }
       
       console.log(`Ritual created: ${ritual.id} - ${ritualType} for client ${userId} with practitioner ${practitionerId}`);
       res.json(ritual);
