@@ -1,121 +1,220 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Button } from "@/components/ui/button";
-import { Sparkles } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Card, CardContent } from "@/components/ui/card";
+import { Sparkles, Heart, Shield, Leaf, Eye, Coins, Moon, Flower2 } from "lucide-react";
+
+const spellIcons = {
+  'Love & Relationships': Heart,
+  'Protection Ritual': Shield, 
+  'Healing & Cleansing': Leaf,
+  'Divination & Insight': Eye,
+  'Prosperity & Abundance': Coins,
+  'Ancestral Work': Moon,
+  'Seasonal Celebrations': Flower2,
+};
 
 export default function Home() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
 
+  const { data: ritualTypes = [] } = useQuery({
+    queryKey: ["/api/ritual-types"],
+  }) as { data: any[] };
+
+  const { data: userProgress = [] } = useQuery({
+    queryKey: ["/api/client-progress"],
+    enabled: !!user,
+  }) as { data: any };
+
   // Check if user needs onboarding
   useEffect(() => {
-    // This would typically check if user has completed onboarding
-    // For now, redirect new users to onboarding
-    if (user && !user.firstName) {
+    if (user && !(user as any).firstName) {
       setLocation("/onboarding");
     }
   }, [user, setLocation]);
 
-  const handleStartJourney = () => {
-    setLocation("/onboarding");
+  const handleSpellClick = (spellType: string) => {
+    // Navigate to matches filtered by this ritual type
+    setLocation("/matches");
   };
 
-  const handleFindPractitioners = () => {
-    setLocation("/matches");
+  // Calculate progress for each spell type (mock data for now)
+  const getSpellProgress = (spellName: string) => {
+    const progressData = {
+      'Love & Relationships': 60,
+      'Protection Ritual': 80,
+      'Healing & Cleansing': 40,
+      'Divination & Insight': 70,
+      'Prosperity & Abundance': 30,
+      'Ancestral Work': 50,
+      'Seasonal Celebrations': 20,
+    };
+    return progressData[spellName as keyof typeof progressData] || 0;
+  };
+
+  // Position spells semantically around the person
+  const getSpellPosition = (spellName: string) => {
+    const positions = {
+      'Love & Relationships': { top: '45%', left: '15%' }, // Near heart
+      'Healing & Cleansing': { top: '55%', left: '80%' }, // Near body center
+      'Divination & Insight': { top: '20%', left: '50%' }, // Near head
+      'Protection Ritual': { top: '10%', left: '75%' }, // Outside aura
+      'Prosperity & Abundance': { top: '75%', left: '20%' }, // Lower area
+      'Ancestral Work': { top: '80%', left: '65%' }, // Ground connection
+      'Seasonal Celebrations': { top: '35%', left: '85%' }, // Side energy
+    };
+    return positions[spellName as keyof typeof positions] || { top: '50%', left: '50%' };
   };
 
   return (
     <AppShell>
       <div className="max-w-md mx-auto p-4 space-y-6 pb-24">
         {/* Welcome Header */}
-        <div className="text-center space-y-4 pt-8">
-          <div className="constellation-bg h-32 w-32 mx-auto rounded-full flex items-center justify-center">
-            <Sparkles className="w-16 h-16 text-primary neon-glow" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-serif font-bold text-foreground">
-              Welcome back{user?.firstName ? `, ${user.firstName}` : ""} ✨
-            </h2>
-            <p className="text-muted-foreground mt-2">
-              Ready to connect with mystical practitioners?
-            </p>
-          </div>
+        <div className="text-center space-y-2 pt-4">
+          <h2 className="text-xl font-serif font-bold text-foreground">
+            Your Mystical Path ✨
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {(user as any)?.firstName ? `Welcome back, ${(user as any).firstName}` : "Choose your spiritual journey"}
+          </p>
         </div>
+
+        {/* Person Silhouette with Aura and Spells */}
+        <div className="relative mx-auto w-80 h-80 flex items-center justify-center">
+          {/* Outer Aura */}
+          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 animate-pulse"></div>
+          
+          {/* Inner Aura */}
+          <div className="absolute inset-4 rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 neon-glow"></div>
+
+          {/* Person Silhouette */}
+          <div className="relative z-10 w-24 h-32 flex flex-col items-center">
+            {/* Head */}
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent mb-1"></div>
+            {/* Body */}
+            <div className="w-6 h-16 bg-gradient-to-br from-primary to-accent rounded-t-full"></div>
+            {/* Arms */}
+            <div className="absolute top-10 left-1 w-4 h-1 bg-gradient-to-r from-primary to-accent rounded-full transform -rotate-45"></div>
+            <div className="absolute top-10 right-1 w-4 h-1 bg-gradient-to-r from-primary to-accent rounded-full transform rotate-45"></div>
+            {/* Legs */}
+            <div className="flex space-x-1">
+              <div className="w-2 h-8 bg-gradient-to-b from-primary to-accent rounded-b-full"></div>
+              <div className="w-2 h-8 bg-gradient-to-b from-primary to-accent rounded-b-full"></div>
+            </div>
+          </div>
+
+          {/* Spell Options Positioned Semantically */}
+          {ritualTypes.map((ritual: any) => {
+            const IconComponent = spellIcons[ritual.name as keyof typeof spellIcons] || Sparkles;
+            const position = getSpellPosition(ritual.name);
+            const progress = getSpellProgress(ritual.name);
+
+            return (
+              <div
+                key={ritual.name}
+                className="absolute transform -translate-x-1/2 -translate-y-1/2"
+                style={position}
+              >
+                <Card 
+                  className="w-20 h-20 cursor-pointer hover:scale-105 transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm"
+                  onClick={() => handleSpellClick(ritual.name)}
+                >
+                  <CardContent className="p-2 flex flex-col items-center justify-center h-full">
+                    <IconComponent className="w-5 h-5 text-primary mb-1" />
+                    <div className="text-xs font-medium text-center leading-tight">
+                      {ritual.emoji}
+                    </div>
+                    {/* Progress Ring */}
+                    <div className="absolute -inset-0.5 rounded-lg">
+                      <svg className="w-full h-full" viewBox="0 0 100 100">
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="48"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          className="text-muted opacity-20"
+                        />
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="48"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeDasharray={`${progress * 3.02} 301.6`}
+                          strokeLinecap="round"
+                          className="text-primary transform -rotate-90 origin-center transition-all duration-500"
+                        />
+                      </svg>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Spell Progress Overview */}
+        <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+          <CardContent className="p-4">
+            <h3 className="font-serif font-semibold mb-3 text-center">Your Spiritual Progress</h3>
+            <div className="space-y-3">
+              {ritualTypes.slice(0, 3).map((ritual: any) => {
+                const progress = getSpellProgress(ritual.name);
+                return (
+                  <div key={ritual.name} className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="flex items-center space-x-2">
+                        <span>{ritual.emoji}</span>
+                        <span>{ritual.name}</span>
+                      </span>
+                      <span className="text-primary font-medium">{progress}%</span>
+                    </div>
+                    <Progress value={progress} className="h-2" />
+                  </div>
+                );
+              })}
+            </div>
+            <Button 
+              variant="ghost" 
+              className="w-full mt-3 text-primary" 
+              onClick={() => setLocation("/action-tracker")}
+              data-testid="button-view-all-progress"
+            >
+              View All Progress →
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* Quick Actions */}
-        <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
           <Button
-            className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 rounded-lg font-medium neon-glow hover:opacity-90 transition-opacity"
-            onClick={handleStartJourney}
-            data-testid="button-start-journey"
-          >
-            🌙 Start Your Mystical Journey
-          </Button>
-
-          <Button
-            variant="secondary"
-            className="w-full py-4 rounded-lg font-medium"
-            onClick={handleFindPractitioners}
+            variant="outline"
+            className="h-16 flex flex-col items-center justify-center space-y-1 border-primary/30"
+            onClick={() => setLocation("/matches")}
             data-testid="button-find-practitioners"
           >
-            🔮 Find Practitioners
-          </Button>
-        </div>
-
-        {/* Features Grid */}
-        <div className="grid grid-cols-2 gap-4">
-          <Button
-            variant="outline"
-            className="h-24 flex flex-col items-center justify-center space-y-2"
-            onClick={() => setLocation("/action-tracker")}
-            data-testid="button-progress"
-          >
-            <span className="text-2xl">⭐</span>
-            <span className="text-sm">Track Progress</span>
+            <span className="text-lg">🔮</span>
+            <span className="text-xs">Find Practitioners</span>
           </Button>
 
           <Button
             variant="outline"
-            className="h-24 flex flex-col items-center justify-center space-y-2"
+            className="h-16 flex flex-col items-center justify-center space-y-1 border-primary/30"
             onClick={() => setLocation("/evidence-feed")}
             data-testid="button-evidence"
           >
-            <span className="text-2xl">📸</span>
-            <span className="text-sm">View Evidence</span>
+            <span className="text-lg">📸</span>
+            <span className="text-xs">View Evidence</span>
           </Button>
-
-          <Button
-            variant="outline"
-            className="h-24 flex flex-col items-center justify-center space-y-2"
-            onClick={() => setLocation("/practitioner-dashboard")}
-            data-testid="button-practitioner"
-          >
-            <span className="text-2xl">🔥</span>
-            <span className="text-sm">Practitioner</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            className="h-24 flex flex-col items-center justify-center space-y-2"
-            onClick={() => setLocation("/trust-safety")}
-            data-testid="button-safety"
-          >
-            <span className="text-2xl">🛡️</span>
-            <span className="text-sm">Trust & Safety</span>
-          </Button>
-        </div>
-
-        {/* Recent Activity */}
-        <div className="bg-card rounded-xl p-4 border border-border">
-          <h3 className="font-serif font-semibold mb-4">Recent Activity</h3>
-          <div className="text-center text-muted-foreground py-8">
-            <Sparkles className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p className="text-sm">No recent activity</p>
-            <p className="text-xs">Start your first ritual to see activity here</p>
-          </div>
         </div>
       </div>
 

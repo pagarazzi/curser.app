@@ -12,7 +12,7 @@ export default function Matches() {
 
   const { data: practitioners = [], isLoading } = useQuery({
     queryKey: ["/api/practitioners"],
-  });
+  }) as { data: any[], isLoading: boolean };
 
   const handleViewProfile = (practitionerId: string) => {
     toast({
