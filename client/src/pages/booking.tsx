@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -9,6 +10,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ArrowLeft, CreditCard, Shield, Calendar, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Booking() {
   const [, setLocation] = useLocation();
@@ -16,30 +18,62 @@ export default function Booking() {
   const [selectedDate, setSelectedDate] = useState("2024-09-25");
   const [selectedTime, setSelectedTime] = useState("14:00");
 
-  // Fake practitioner data based on URL params
-  const practitioner = {
-    name: "Luna Starweaver",
+  // Get practitioners for booking
+  const { data: practitioners = [] } = useQuery({
+    queryKey: ["/api/practitioners"],
+  }) as { data: any[] };
+
+  // Get ritual types
+  const { data: ritualTypes = [] } = useQuery({
+    queryKey: ["/api/ritual-types"],
+  }) as { data: any[] };
+
+  // Select first practitioner and first ritual type for demo
+  const practitioner = practitioners[0] || {
+    id: "demo-practitioner",
+    displayName: "Luna Starweaver",
     tradition: "Celtic Mysticism",
-    rating: 4.9,
-    basePrice: 89,
-    totalPrice: 97.89,
-    serviceFee: 5.89,
-    taxes: 3.00
+    rating: "4.9"
   };
 
-  const ritual = {
-    name: "Love & Relationships Ritual",
-    duration: "60 minutes",
-    description: "A powerful Celtic ritual to attract love and strengthen existing relationships through ancient mystical practices."
+  const ritualType = ritualTypes[0] || {
+    name: "Love & Relationships",
+    description: "A powerful ritual to attract love and strengthen existing relationships through ancient mystical practices."
   };
+
+  // Create booking mutation
+  const createBookingMutation = useMutation({
+    mutationFn: async (bookingData: any) => {
+      const response = await apiRequest("POST", "/api/rituals", bookingData);
+      return response.json();
+    },
+    onSuccess: (ritual) => {
+      toast({
+        title: "Booking Confirmed! ✨",
+        description: `Your ${ritualType.name} ritual with ${practitioner.displayName} is scheduled for ${selectedDate} at ${selectedTime}`,
+      });
+      // Navigate to evidence feed to see the new booking
+      setTimeout(() => setLocation("/evidence-feed"), 2000);
+    },
+    onError: (error: any) => {
+      console.error("Failed to create booking:", error);
+      toast({
+        title: "Booking Failed",
+        description: "Failed to create your booking. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleBookNow = () => {
-    toast({
-      title: "Booking Confirmed! ✨",
-      description: `Your ${ritual.name} with ${practitioner.name} is scheduled for ${selectedDate} at ${selectedTime}`,
+    createBookingMutation.mutate({
+      practitionerId: practitioner.id,
+      ritualType: ritualType.name,
+      title: `${ritualType.name} Ritual`,
+      price: 97.89,
+      scheduledDate: selectedDate,
+      scheduledTime: selectedTime
     });
-    // Navigate back to matches or to a confirmation page
-    setTimeout(() => setLocation("/matches"), 2000);
   };
 
   return (
@@ -64,14 +98,14 @@ export default function Booking() {
             <CardContent className="p-4">
               <div className="flex items-start space-x-3">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg">
-                  {practitioner.name.charAt(0)}
+                  {practitioner.displayName?.charAt(0) || practitioner.name?.charAt(0) || "L"}
                 </div>
                 <div className="flex-1">
                   <h3 className="font-serif font-semibold" data-testid="text-practitioner-name">
-                    {practitioner.name}
+                    {practitioner.displayName || practitioner.name || "Luna Starweaver"}
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    {practitioner.tradition} • ⭐ {practitioner.rating}
+                    {practitioner.tradition || "Celtic Mysticism"} • ⭐ {practitioner.rating || "4.9"}
                   </p>
                   <div className="flex items-center space-x-1 mt-1">
                     <div className="w-2 h-2 bg-trust rounded-full"></div>
@@ -92,13 +126,13 @@ export default function Booking() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <h4 className="font-medium" data-testid="text-ritual-name">{ritual.name}</h4>
-                <p className="text-sm text-muted-foreground">{ritual.description}</p>
+                <h4 className="font-medium" data-testid="text-ritual-name">{ritualType.name} Ritual</h4>
+                <p className="text-sm text-muted-foreground">{ritualType.description}</p>
               </div>
               <div className="flex items-center space-x-4 text-sm">
                 <div className="flex items-center space-x-1">
                   <Clock className="w-4 h-4 text-primary" />
-                  <span>{ritual.duration}</span>
+                  <span>60 minutes</span>
                 </div>
                 <div className="flex items-center space-x-1">
                   <Calendar className="w-4 h-4 text-primary" />
@@ -156,20 +190,20 @@ export default function Booking() {
             <CardContent className="space-y-3">
               <div className="flex justify-between">
                 <span>Base Ritual Fee</span>
-                <span data-testid="text-base-price">${practitioner.basePrice}</span>
+                <span data-testid="text-base-price">$89</span>
               </div>
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Platform Service Fee</span>
-                <span data-testid="text-service-fee">${practitioner.serviceFee}</span>
+                <span data-testid="text-service-fee">$5.89</span>
               </div>
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Taxes & Processing</span>
-                <span data-testid="text-taxes">${practitioner.taxes}</span>
+                <span data-testid="text-taxes">$3.00</span>
               </div>
               <Separator />
               <div className="flex justify-between font-semibold text-lg">
                 <span>Total</span>
-                <span data-testid="text-total-price">${practitioner.totalPrice}</span>
+                <span data-testid="text-total-price">$97.89</span>
               </div>
             </CardContent>
           </Card>
@@ -197,7 +231,7 @@ export default function Booking() {
               onClick={handleBookNow}
               data-testid="button-book-now"
             >
-              Book Now - ${practitioner.totalPrice}
+              {createBookingMutation.isPending ? "Booking..." : "Book Now - $97.89"}
             </Button>
             <p className="text-xs text-muted-foreground text-center">
               By booking, you agree to our Terms of Service and acknowledge our 

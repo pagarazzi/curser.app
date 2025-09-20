@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Button } from "@/components/ui/button";
@@ -143,23 +144,51 @@ export default function EvidenceFeed() {
   // Get customer name from profile
   const customerName = (user as any)?.firstName || "Page";
 
-  // Helper function to get pre-generated image URL for a booking
-  const getPreGeneratedImageUrl = (booking: any) => {
-    if (booking.deliveryStatus !== "delivered") return null;
-    
-    // Create consistent filename based on booking data
-    const sanitizedRitualType = booking.ritualType.replace(/[^a-zA-Z0-9]/g, '');
-    const sanitizedCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '');
-    
-    // Check for existing pre-generated image
-    return `/api/ritual-images/view/ritual_${booking.id}_${sanitizedRitualType}_${sanitizedCustomerName}_*.jpg`;
-  };
+  // Fetch real bookings from database
+  const { data: bookings = [], isLoading, refetch } = useQuery({
+    queryKey: ["/api/rituals/my"],
+  }) as { data: any[], isLoading: boolean, refetch: () => void };
 
-  const filteredBookings = mockBookings.filter(booking => {
+  // Add some demo bookings if none exist for demo purposes
+  const demoBookings = bookings.length === 0 ? mockBookings : [];
+  const allBookings = [...bookings, ...demoBookings];
+
+  const filteredBookings = allBookings.filter(booking => {
     if (filter === "delivered") return booking.deliveryStatus === "delivered";
     if (filter === "upcoming") return booking.status === "upcoming";
     return true;
   });
+
+  // Show loading state
+  if (isLoading && bookings.length === 0) {
+    return (
+      <AppShell>
+        <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5">
+          <div className="max-w-md mx-auto px-4 py-6 space-y-6">
+            <div className="text-center">
+              <h1 className="text-2xl font-serif text-center mb-2">Evidence Feed</h1>
+              <p className="text-sm text-muted-foreground text-center">Loading your bookings...</p>
+            </div>
+            
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="animate-pulse">
+                  <CardContent className="p-4">
+                    <div className="space-y-3">
+                      <div className="h-4 bg-muted rounded w-3/4"></div>
+                      <div className="h-3 bg-muted rounded w-1/2"></div>
+                      <div className="h-32 bg-muted rounded"></div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+        <BottomNav />
+      </AppShell>
+    );
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {

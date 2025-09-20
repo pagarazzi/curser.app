@@ -103,10 +103,16 @@ export const ritualProposals = pgTable("ritual_proposals", {
 // Active rituals (accepted proposals)
 export const rituals = pgTable("rituals", {
   id: uuid("id").primaryKey().defaultRandom(),
-  proposalId: uuid("proposal_id").notNull().references(() => ritualProposals.id),
+  proposalId: uuid("proposal_id"), // Made optional for direct booking
   clientId: varchar("client_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   practitionerId: uuid("practitioner_id").notNull().references(() => practitioners.id, { onDelete: "cascade" }),
-  status: varchar("status").default("escrow"), // escrow, active, completed, disputed, cancelled
+  ritualType: varchar("ritual_type").notNull(), // Store the actual ritual type
+  title: varchar("title").notNull(), // Store the ritual title
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(), // Store the price
+  status: varchar("status").default("active"), // active, completed, disputed, cancelled
+  deliveryStatus: varchar("delivery_status").default("pending"), // pending, delivered
+  scheduledDate: timestamp("scheduled_date"), // When ritual is scheduled
+  scheduledTime: varchar("scheduled_time"), // Time of day for ritual
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
   completionPercentage: decimal("completion_percentage", { precision: 5, scale: 2 }).default("0"),

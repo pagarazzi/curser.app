@@ -76,6 +76,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ritual routes
+  app.post('/api/rituals', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { practitionerId, ritualType, title, price, scheduledDate, scheduledTime } = req.body;
+      
+      // Validate required fields
+      if (!practitionerId || !ritualType || !title || !price) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      // Create a ritual with all the booking details
+      const ritual = await storage.createRitual({
+        proposalId: undefined, // Direct booking, no proposal needed
+        clientId: userId,
+        practitionerId,
+        ritualType,
+        title,
+        price: price.toString(),
+        status: "active",
+        deliveryStatus: "pending",
+        scheduledDate: scheduledDate ? new Date(scheduledDate) : undefined,
+        scheduledTime,
+        startDate: scheduledDate ? new Date(scheduledDate) : new Date(),
+        endDate: scheduledDate ? new Date(new Date(scheduledDate).getTime() + 7 * 24 * 60 * 60 * 1000) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from start
+        completionPercentage: "0",
+      });
+      
+      console.log(`Ritual created: ${ritual.id} - ${ritualType} for client ${userId} with practitioner ${practitionerId}`);
+      res.json(ritual);
+    } catch (error) {
+      console.error("Error creating ritual:", error);
+      res.status(500).json({ message: "Failed to create ritual" });
+    }
+  });
+
+  app.get('/api/rituals/my', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const rituals = await storage.getRitualsByClient(userId);
+      
+      // Enrich rituals with practitioner data
+      const enrichedRituals = await Promise.all(rituals.map(async (ritual) => {
+        // Get practitioner info
+        const practitioner = await storage.getPractitioner(ritual.practitionerId);
+        
+        return {
+          id: ritual.id,
+          ritualType: ritual.ritualType || "Mystical Ritual",
+          practitioner: practitioner?.displayName || "Luna Starweaver",
+          date: ritual.scheduledDate?.toISOString().split('T')[0] || ritual.startDate?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0],
+          time: ritual.scheduledTime || ritual.startDate?.toTimeString().slice(0, 5) || "14:00",
+          status: ritual.status === 'completed' ? 'completed' : 
+                 ritual.status === 'active' ? 'upcoming' : 'upcoming',
+          deliveryStatus: ritual.deliveryStatus || (ritual.status === 'completed' ? 'delivered' : 'pending'),
+          price: `$${ritual.price || '97.89'}`,
+          duration: "60 minutes",
+          completionPercentage: parseInt(ritual.completionPercentage || "0"),
+          createdAt: ritual.createdAt,
+          updatedAt: ritual.updatedAt
+        };
+      }));
+      
+      res.json(enrichedRituals);
+    } catch (error) {
+      console.error("Error fetching client rituals:", error);
+      res.status(500).json({ message: "Failed to fetch rituals" });
+    }
+  });
+
   // Practitioner routes
   app.post('/api/practitioners', isAuthenticated, async (req: any, res) => {
     try {
