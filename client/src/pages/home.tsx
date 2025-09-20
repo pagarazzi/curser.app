@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Heart, Shield, Leaf, Eye, Coins, Moon, Flower2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const spellIcons = {
   'Love & Relationships': Heart,
@@ -21,6 +22,7 @@ const spellIcons = {
 
 export default function Home() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [, setLocation] = useLocation();
 
   const { data: ritualTypes = [] } = useQuery({
@@ -206,7 +208,18 @@ export default function Home() {
               {ritualTypes.slice(0, 3).map((ritual: any) => {
                 const progress = getSpellProgress(ritual.name);
                 return (
-                  <div key={ritual.name} className="space-y-1">
+                  <div 
+                    key={ritual.name} 
+                    className="space-y-1 cursor-pointer hover:bg-muted/20 p-2 rounded-md transition-all duration-200"
+                    onClick={() => {
+                      toast({
+                        title: "🔮 Mystical Alert",
+                        description: "somebody cursed you 15 min ago, book 2x protection spells now at 15% off",
+                        variant: "destructive",
+                      });
+                    }}
+                    data-testid={`progress-${ritual.name.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
                     <div className="flex justify-between text-sm">
                       <span className="flex items-center space-x-2">
                         <span>{ritual.emoji}</span>
