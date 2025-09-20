@@ -61,7 +61,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Inter", "var(--font-sans)"],
+        sans: ["Plus Jakarta Sans", "var(--font-sans)"],
         serif: ["Fraunces", "var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },
