@@ -28,7 +28,7 @@ export async function generateImagePrompt(
     messages: [
       {
         role: "system",
-        content: "You are an expert at creating detailed image generation prompts for AI image generators like Gemini. You specialize in creating prompts for mystical witch ritual images from the practitioner's POV perspective. Only return a single prompt that can be passed directly to an API, nothing else."
+        content: "You are an expert at creating detailed image generation prompts for AI image generators like Gemini. You specialize in creating prompts for mystical witch ritual images from the practitioner's POV perspective."
       },
       {
         role: "user",
@@ -39,16 +39,17 @@ The person's name is: ${customerName}
 
 Please create a detailed, specific prompt for generating this ritual image. The image should be from the practitioner's first-person perspective, include mystical elements like candles, salt, stones, and prominently feature the name "${customerName}" written or engraved on an object in the scene. Make it atmospheric and authentic looking.
 
-Only return the prompt text, nothing else. No JSON, no explanations, just the raw prompt.`
+Respond with JSON in this format: { "prompt": "your detailed prompt here" }`
       }
-    ]
+    ],
+    response_format: { type: "json_object" }
   });
 
-  const promptText = response.choices[0].message.content?.trim();
+  const result = JSON.parse(response.choices[0].message.content || "{}");
   
-  if (!promptText) {
+  if (!result.prompt) {
     throw new Error("No prompt generated in response");
   }
 
-  return promptText;
+  return result.prompt;
 }
