@@ -19,14 +19,14 @@ interface PractitionerCardProps {
   };
   isTopMatch?: boolean;
   onViewProfile: (id: string) => void;
-  onRequestProposal: (id: string) => void;
+  onBook: (id: string) => void;
 }
 
 export function PractitionerCard({ 
   practitioner, 
   isTopMatch = false, 
   onViewProfile, 
-  onRequestProposal 
+  onBook 
 }: PractitionerCardProps) {
   return (
     <div className={`bg-card rounded-xl p-4 border ${
@@ -104,10 +104,10 @@ export function PractitionerCard({
         <Button 
           variant="secondary"
           className="flex-1 py-2 rounded-lg text-sm font-medium"
-          onClick={() => onRequestProposal(practitioner.id)}
-          data-testid={`button-request-proposal-${practitioner.id}`}
+          onClick={() => onBook(practitioner.id)}
+          data-testid={`button-book-${practitioner.id}`}
         >
-          Request Proposal
+          Book
         </Button>
       </div>
     </div>

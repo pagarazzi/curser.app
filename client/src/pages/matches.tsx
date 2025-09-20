@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PractitionerCard } from "@/components/features/PractitionerCard";
@@ -9,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Matches() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const { data: practitioners = [], isLoading } = useQuery({
     queryKey: ["/api/practitioners"],
@@ -21,11 +23,8 @@ export default function Matches() {
     });
   };
 
-  const handleRequestProposal = (practitionerId: string) => {
-    toast({
-      title: "Proposal Requested",
-      description: "Your proposal request has been sent to the practitioner!",
-    });
+  const handleBook = (practitionerId: string) => {
+    setLocation("/booking");
   };
 
   if (isLoading) {
@@ -106,7 +105,7 @@ export default function Matches() {
               practitioner={practitioner}
               isTopMatch={index === 0}
               onViewProfile={handleViewProfile}
-              onRequestProposal={handleRequestProposal}
+              onBook={handleBook}
             />
           ))}
         </div>
