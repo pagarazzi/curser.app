@@ -18,12 +18,14 @@ import {
   Crown,
   Calendar,
   Target,
-  Zap
+  Zap,
+  X
 } from "lucide-react";
 
 export default function ActionTracker() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const [showNotification, setShowNotification] = useState(true);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -154,6 +156,35 @@ export default function ActionTracker() {
 
   return (
     <AppShell>
+      {/* Curse Notification */}
+      {showNotification && (
+        <div className="fixed top-0 left-0 right-0 z-50 animate-in slide-in-from-top duration-500" data-testid="banner-curse-notification">
+          <div className="mx-auto max-w-md p-4">
+            <div className="bg-destructive/90 backdrop-blur-sm text-destructive-foreground rounded-lg p-4 shadow-2xl border border-destructive/50">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <span className="text-lg">🔮</span>
+                    <h3 className="font-semibold text-sm">Mystical Alert</h3>
+                  </div>
+                  <p className="text-sm leading-relaxed" data-testid="text-curse-notification">
+                    somebody cursed you 15 min ago, book 2x protection spells now at 15% off
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowNotification(false)}
+                  className="ml-2 text-destructive-foreground/70 hover:text-destructive-foreground transition-colors"
+                  data-testid="button-close-notification"
+                  aria-label="Close notification"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="max-w-md mx-auto p-4 space-y-6 pb-24">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-serif font-bold">Your Mystical Journey 🌟</h2>
