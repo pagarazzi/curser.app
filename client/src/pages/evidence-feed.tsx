@@ -74,10 +74,7 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
             </div>
           </div>
           <div className="space-y-1">
-            <p className="font-medium text-primary">AI Generating Your Ritual Image</p>
-            <p className="text-sm text-muted-foreground">
-              Creating mystical POV for {customerName}...
-            </p>
+            <p className="font-medium text-primary">image loading</p>
           </div>
         </div>
       </div>
