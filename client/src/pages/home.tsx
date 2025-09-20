@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Heart, Shield, Leaf, Eye, Coins, Moon, Flower2 } from "lucide-react";
+import characterImage from "@assets/100_dfdf593d-bc73-4bb5-8d23-9181d510f628_480x480-removebg-preview_1758410102673.png";
 import { useToast } from "@/hooks/use-toast";
 
 const spellIcons = {
@@ -92,53 +93,21 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Person Silhouette with Aura and Spells */}
+        {/* Character with Aura and Spells */}
         <div className="relative mx-auto w-80 h-80 flex items-center justify-center">
-          {/* Outer Aura */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 animate-pulse"></div>
+          {/* Outer Aura - 10px margin from inner aura */}
+          <div className="absolute inset-[76px] rounded-full bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 animate-pulse"></div>
           
-          {/* Inner Aura - with margin from person */}
-          <div className="absolute inset-8 rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 neon-glow"></div>
+          {/* Inner Aura - 10px margin from character */}
+          <div className="absolute inset-[86px] rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 neon-glow"></div>
 
-          {/* Person Silhouette */}
+          {/* Character */}
           <div className="relative z-10">
-            <svg width="80" height="120" viewBox="0 0 80 120" className="drop-shadow-2xl">
-              {/* Aura glow behind silhouette */}
-              <defs>
-                <filter id="glow">
-                  <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-                  <feMerge> 
-                    <feMergeNode in="coloredBlur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
-                <linearGradient id="auraGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style={{stopColor: 'hsl(270, 90%, 70%)', stopOpacity: 0.4}} />
-                  <stop offset="50%" style={{stopColor: 'hsl(174, 84%, 50%)', stopOpacity: 0.6}} />
-                  <stop offset="100%" style={{stopColor: 'hsl(270, 90%, 70%)', stopOpacity: 0.4}} />
-                </linearGradient>
-              </defs>
-              
-              {/* Outer aura */}
-              <path
-                d="M40 5 C50 5, 55 15, 55 25 C58 30, 60 35, 58 45 C60 50, 58 55, 55 65 C58 75, 55 85, 50 95 C45 105, 42 115, 40 115 C38 115, 35 105, 30 95 C25 85, 22 75, 25 65 C22 55, 20 50, 22 45 C20 35, 22 30, 25 25 C25 15, 30 5, 40 5 Z"
-                fill="url(#auraGradient)"
-                filter="url(#glow)"
-                className="animate-pulse"
-              />
-              
-              {/* Person silhouette - wider human outline */}
-              <path
-                d="M40 10 C47 10, 52 13, 52 18 C52 23, 47 26, 40 26 C33 26, 28 23, 28 18 C28 13, 33 10, 40 10 Z
-                   M40 26 C43 26, 46 27, 46 28 L46 35 C50 36, 54 38, 54 42 L54 55 C54 58, 50 60, 46 60 L46 75 C46 78, 43 80, 40 80 C37 80, 34 78, 34 75 L34 60 C30 60, 26 58, 26 55 L26 42 C26 38, 30 36, 34 35 L34 28 C34 27, 37 26, 40 26 Z
-                   M26 38 C22 36, 18 36, 16 38 C14 40, 14 42, 16 44 C18 46, 22 46, 26 44 Z
-                   M54 38 C58 36, 62 36, 64 38 C66 40, 66 42, 64 44 C62 46, 58 46, 54 44 Z
-                   M34 80 C30 82, 26 85, 26 90 L26 105 C26 108, 30 110, 34 110 C38 110, 40 108, 40 105 L40 82 Z
-                   M46 80 C50 82, 54 85, 54 90 L54 105 C54 108, 50 110, 46 110 C42 110, 40 108, 40 105 L40 82 Z"
-                fill="hsl(270, 25%, 8%)"
-                className="dark:fill-white"
-              />
-            </svg>
+            <img 
+              src={characterImage} 
+              alt="Mystical Character" 
+              className="w-32 h-32 object-contain drop-shadow-2xl" 
+            />
           </div>
 
           {/* Spell Options Positioned Semantically */}
