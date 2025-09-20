@@ -206,6 +206,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/client-actions/my', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const actions = await storage.getClientActionsByClient(userId);
+      res.json(actions);
+    } catch (error) {
+      console.error("Error fetching client actions:", error);
+      res.status(500).json({ message: "Failed to fetch client actions" });
+    }
+  });
+
   app.put('/api/client-actions/:id/complete', isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
@@ -298,6 +309,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating dispute:", error);
       res.status(500).json({ message: "Failed to create dispute" });
+    }
+  });
+
+  app.get('/api/disputes/my', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const disputes = await storage.getDisputesByUser(userId);
+      res.json(disputes);
+    } catch (error) {
+      console.error("Error fetching disputes:", error);
+      res.status(500).json({ message: "Failed to fetch disputes" });
     }
   });
 
