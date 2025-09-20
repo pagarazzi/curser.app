@@ -16,21 +16,46 @@ export interface RitualImageRequest {
   ritualType: string;
 }
 
-// Ritual completion prompts for authentic low-res aesthetic
-export function generateRitualPrompt(customerName: string, ritualType: string): string {
-  const basePrompts = {
-    "Love & Relationships": `First-person view mobile camera shot of practitioner's hands holding a pink rose petal with "${customerName}" written in delicate cursive script with silver ink. Slightly shaky handheld camera movement, soft focus blur around edges, warm dim candlelight creating lens flares. Pink and red ritual candles burning in background out of focus. The image has that authentic mobile camera quality - slightly grainy, compressed, with natural camera shake blur. Fingers visible at bottom of frame holding the petal close to camera lens.`,
+// Cyclical ritual prompts for authentic TikTok-style aesthetic
+export function generateRitualPrompt(customerName: string, ritualType: string, bookingId?: string): string {
+  // Get appropriate sigil and crystal based on ritual type
+  const ritualElements = getRitualElements(ritualType);
+  
+  const cyclicalPrompts = [
+    // Prompt 1: Wooden altar arrangement
+    `First-person view of gloved hands arranging a simple witchcraft ritual on a wooden altar: black candle, small salt bowl, a folded paper with "${customerName}" handwritten in clean calligraphy, sprig of rosemary, ceramic dish. One hand sprinkles a pinch of salt onto the paper. Moody, volumetric candlelight, low noise, cinematic color grading, vignette, 16:9, tiktok style quality.`,
+    
+    // Prompt 2: Chalk circle with crystal
+    `First-person, looking down at a cloth circle with a simple chalk ${ritualElements.sigil}, four tea lights at cardinal points, a central geode ${ritualElements.crystal}. Your knees and fingertips visible as you place the last candle. Floorboards, beeswax glow, moonbeam across the circle, shallow DOF, ISO grain subtle, 16:9, tiktok style quality.`,
+    
+    // Prompt 3: Midnight window ritual
+    `POV at midnight window; sheer curtain moving slightly. A ceramic saucer with a small crystal cluster on a labubu looking vodoo-looking labubu between two candles; a folded note labeled "${customerName}" on the labubu. cool moonlight rim + warm candle key, vignette, 16:9, tiktok style`
+  ];
 
-    "Protection Ritual": `View from witch practitioner's perspective looking down at their own tongue extended with coarse sea salt crystals spelling out "${customerName}" on the tip of tongue. Mobile phone camera aesthetic - low resolution, slightly blurred from natural hand movement, harsh LED phone flash creating stark shadows. The salt crystals catch the light with overexposed bright spots. Background shows dark ritual space barely visible. Shot has that raw authenticity - grainy, compressed video quality with slight motion blur.`,
+  // Use booking ID or customer name to determine which prompt to use cyclically
+  const seed = bookingId || customerName;
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    const char = seed.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  
+  const promptIndex = Math.abs(hash) % cyclicalPrompts.length;
+  return cyclicalPrompts[promptIndex];
+}
 
-    "Prosperity & Abundance": `First-person view mobile shot of practitioner's hands cupping gold coins with "${customerName}" engraved on each coin. Camera angle looking down from practitioner's perspective, slightly shaky handheld movement. Green candle wax dripping in background, soft blur from phone camera auto-focus hunting. Image has compressed mobile video quality - slightly pixelated, with natural lens distortion and warm color temperature from candlelight mixing with phone flash.`,
-
-    "Healing & Wellness": `View from practitioner's viewpoint of their hands placing healing crystals in a circle with "${customerName}" written in purple salt in the center. Handheld phone camera with natural shake and movement blur. Sage smoke creates atmospheric haze that makes the auto-focus struggle, creating that authentic filming quality. Lighting is dim with phone flashlight creating harsh shadows and overexposed spots on the crystals. Low-res mobile compression artifacts visible.`,
-
-    "Clarity & Wisdom": `First-person view of practitioner looking into a black scrying mirror with "${customerName}" appearing in mystical fog within the reflection. Mobile phone camera held at arm's length creating natural shake and slight blur. The mirror surface reflects the phone's LED flash creating lens glare. Background shows blurred candles and books. Image quality is slightly compressed, grainy, with that authentic handheld camera movement and automatic exposure adjustments.`
+// Helper function to get ritual-specific elements
+function getRitualElements(ritualType: string): { sigil: string, crystal: string } {
+  const elements = {
+    "Love & Relationships": { sigil: "heart sigil", crystal: "rose quartz" },
+    "Protection Ritual": { sigil: "protection sigil", crystal: "black tourmaline" },
+    "Prosperity & Abundance": { sigil: "abundance sigil", crystal: "citrine" },
+    "Healing & Wellness": { sigil: "healing sigil", crystal: "amethyst" },
+    "Clarity & Wisdom": { sigil: "wisdom sigil", crystal: "clear quartz" }
   };
 
-  return basePrompts[ritualType as keyof typeof basePrompts] || basePrompts["Love & Relationships"];
+  return elements[ritualType as keyof typeof elements] || elements["Love & Relationships"];
 }
 
 export async function generateRitualImage(
@@ -46,9 +71,9 @@ export async function generateRitualImage(
       prompt = await generateImagePrompt(customerName, ritualType);
       promptSource = "OpenAI-enhanced";
     } catch (error) {
-      console.warn(`⚠️ OpenAI prompt generation failed for ${ritualType} (booking: ${bookingId}), using hardcoded fallback:`, error);
-      prompt = generateRitualPrompt(customerName, ritualType);
-      promptSource = "hardcoded fallback";
+      console.warn(`⚠️ OpenAI prompt generation failed for ${ritualType} (booking: ${bookingId}), using cyclical fallback:`, error);
+      prompt = generateRitualPrompt(customerName, ritualType, bookingId);
+      promptSource = "cyclical fallback";
     }
     console.log(`🎨 Using ${promptSource} prompt for ${customerName} - ${ritualType} (${bookingId})`);
     
