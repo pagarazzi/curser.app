@@ -94,19 +94,44 @@ export default function Home() {
           <div className="absolute inset-4 rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 neon-glow"></div>
 
           {/* Person Silhouette */}
-          <div className="relative z-10 w-24 h-32 flex flex-col items-center">
-            {/* Head */}
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent mb-1"></div>
-            {/* Body */}
-            <div className="w-6 h-16 bg-gradient-to-br from-primary to-accent rounded-t-full"></div>
-            {/* Arms */}
-            <div className="absolute top-10 left-1 w-4 h-1 bg-gradient-to-r from-primary to-accent rounded-full transform -rotate-45"></div>
-            <div className="absolute top-10 right-1 w-4 h-1 bg-gradient-to-r from-primary to-accent rounded-full transform rotate-45"></div>
-            {/* Legs */}
-            <div className="flex space-x-1">
-              <div className="w-2 h-8 bg-gradient-to-b from-primary to-accent rounded-b-full"></div>
-              <div className="w-2 h-8 bg-gradient-to-b from-primary to-accent rounded-b-full"></div>
-            </div>
+          <div className="relative z-10">
+            <svg width="80" height="120" viewBox="0 0 80 120" className="drop-shadow-2xl">
+              {/* Aura glow behind silhouette */}
+              <defs>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                  <feMerge> 
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <linearGradient id="auraGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style={{stopColor: 'hsl(270, 90%, 70%)', stopOpacity: 0.4}} />
+                  <stop offset="50%" style={{stopColor: 'hsl(174, 84%, 50%)', stopOpacity: 0.6}} />
+                  <stop offset="100%" style={{stopColor: 'hsl(270, 90%, 70%)', stopOpacity: 0.4}} />
+                </linearGradient>
+              </defs>
+              
+              {/* Outer aura */}
+              <path
+                d="M40 5 C50 5, 55 15, 55 25 C58 30, 60 35, 58 45 C60 50, 58 55, 55 65 C58 75, 55 85, 50 95 C45 105, 42 115, 40 115 C38 115, 35 105, 30 95 C25 85, 22 75, 25 65 C22 55, 20 50, 22 45 C20 35, 22 30, 25 25 C25 15, 30 5, 40 5 Z"
+                fill="url(#auraGradient)"
+                filter="url(#glow)"
+                className="animate-pulse"
+              />
+              
+              {/* Person silhouette - proper human outline */}
+              <path
+                d="M40 10 C45 10, 48 13, 48 18 C48 23, 45 26, 40 26 C35 26, 32 23, 32 18 C32 13, 35 10, 40 10 Z
+                   M40 26 C42 26, 44 27, 44 28 L44 35 C46 36, 48 38, 48 42 L48 55 C48 58, 46 60, 44 60 L44 75 C44 78, 42 80, 40 80 C38 80, 36 78, 36 75 L36 60 C34 60, 32 58, 32 55 L32 42 C32 38, 34 36, 36 35 L36 28 C36 27, 38 26, 40 26 Z
+                   M32 38 C30 36, 28 36, 26 38 C24 40, 24 42, 26 44 C28 46, 30 46, 32 44 Z
+                   M48 38 C50 36, 52 36, 54 38 C56 40, 56 42, 54 44 C52 46, 50 46, 48 44 Z
+                   M36 80 C34 82, 32 85, 32 90 L32 105 C32 108, 34 110, 36 110 C38 110, 40 108, 40 105 L40 82 Z
+                   M44 80 C46 82, 48 85, 48 90 L48 105 C48 108, 46 110, 44 110 C42 110, 40 108, 40 105 L40 82 Z"
+                fill="hsl(270, 25%, 8%)"
+                className="dark:fill-white"
+              />
+            </svg>
           </div>
 
           {/* Spell Options Positioned Semantically */}
