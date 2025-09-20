@@ -6,6 +6,7 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 import * as fs from "fs";
 import * as path from "path";
+import { generateImagePrompt } from "./openai-service";
 
 // This API key is from Gemini Developer API Key, not vertex AI API Key
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -38,7 +39,18 @@ export async function generateRitualImage(
   bookingId: string
 ): Promise<string> {
   try {
-    const prompt = generateRitualPrompt(customerName, ritualType);
+    // Use OpenAI to generate enhanced prompt, fallback to hardcoded ritual prompts if fails
+    let prompt: string;
+    let promptSource: string;
+    try {
+      prompt = await generateImagePrompt(customerName, ritualType);
+      promptSource = "OpenAI-enhanced";
+    } catch (error) {
+      console.warn(`⚠️ OpenAI prompt generation failed for ${ritualType} (booking: ${bookingId}), using hardcoded fallback:`, error);
+      prompt = generateRitualPrompt(customerName, ritualType);
+      promptSource = "hardcoded fallback";
+    }
+    console.log(`🎨 Using ${promptSource} prompt for ${customerName} - ${ritualType} (${bookingId})`);
     
     // IMPORTANT: only this gemini model supports image generation
     const response = await ai.models.generateContent({
@@ -80,7 +92,7 @@ export async function generateRitualImage(
         const imageData = Buffer.from(part.inlineData.data, "base64");
         fs.writeFileSync(imagePath, imageData);
         
-        console.log(`Ritual image generated: ${filename}`);
+        console.log(`✨ Ritual image generated: ${filename}`);
         
         // Return path relative to attached_assets for frontend import
         return `generated_images/${filename}`;
