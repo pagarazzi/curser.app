@@ -25,6 +25,7 @@ export default function Home() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const [selectedSpell, setSelectedSpell] = useState<string | null>(null);
 
   const { data: ritualTypes = [] } = useQuery({
     queryKey: ["/api/ritual-types"],
@@ -43,13 +44,18 @@ export default function Home() {
   }, [user, setLocation]);
 
   const handleSpellClick = (spellType: string) => {
-    // Find the ritual type ID and navigate to matches with it pre-selected
-    const ritualType = ritualTypes.find(rt => rt.name === spellType);
-    if (ritualType) {
-      setLocation(`/matches?ritual=${ritualType.id}`);
-    } else {
-      setLocation("/matches");
-    }
+    // Set selected state to bring button to front
+    setSelectedSpell(spellType);
+    
+    // Navigate after a brief delay to show selection effect
+    setTimeout(() => {
+      const ritualType = ritualTypes.find(rt => rt.name === spellType);
+      if (ritualType) {
+        setLocation(`/matches?ritual=${ritualType.id}`);
+      } else {
+        setLocation("/matches");
+      }
+    }, 150);
   };
 
   // Calculate progress for each spell type (mock data for now)
@@ -66,16 +72,16 @@ export default function Home() {
     return progressData[spellName as keyof typeof progressData] || 0;
   };
 
-  // Position spells semantically around the person
+  // Position spells semantically around the person with more spread
   const getSpellPosition = (spellName: string) => {
     const positions = {
-      'Love & Relationships': { top: '45%', left: '15%' }, // Near heart
-      'Healing & Cleansing': { top: '55%', left: '80%' }, // Near body center
-      'Divination & Insight': { top: '20%', left: '50%' }, // Near head
-      'Protection Ritual': { top: '10%', left: '75%' }, // Outside aura
-      'Prosperity & Abundance': { top: '75%', left: '20%' }, // Lower area
-      'Ancestral Work': { top: '80%', left: '65%' }, // Ground connection
-      'Seasonal Celebrations': { top: '35%', left: '85%' }, // Side energy
+      'Love & Relationships': { top: '50%', left: '5%' }, // Near heart - moved further left
+      'Healing & Cleansing': { top: '60%', left: '90%' }, // Near body center - moved further right
+      'Divination & Insight': { top: '15%', left: '50%' }, // Near head - moved higher
+      'Protection Ritual': { top: '5%', left: '80%' }, // Outside aura - moved higher and right
+      'Prosperity & Abundance': { top: '85%', left: '15%' }, // Lower area - moved lower and left
+      'Ancestral Work': { top: '90%', left: '70%' }, // Ground connection - moved lower
+      'Seasonal Celebrations': { top: '30%', left: '95%' }, // Side energy - moved further right
     };
     return positions[spellName as keyof typeof positions] || { top: '50%', left: '50%' };
   };
@@ -115,15 +121,20 @@ export default function Home() {
             const IconComponent = spellIcons[ritual.name as keyof typeof spellIcons] || Sparkles;
             const position = getSpellPosition(ritual.name);
             const progress = getSpellProgress(ritual.name);
+            const isSelected = selectedSpell === ritual.name;
 
             return (
               <div
                 key={ritual.name}
-                className="absolute transform -translate-x-1/2 -translate-y-1/2"
+                className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                  isSelected ? 'z-50 scale-110' : 'z-10'
+                }`}
                 style={position}
               >
                 <Card 
-                  className="w-24 h-32 cursor-pointer hover:scale-105 transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm"
+                  className={`w-24 h-32 cursor-pointer hover:scale-105 transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm ${
+                    isSelected ? 'ring-2 ring-primary/50 shadow-2xl bg-card border-primary/60' : ''
+                  }`}
                   onClick={() => handleSpellClick(ritual.name)}
                 >
                   <CardContent className="p-2 flex flex-col items-center justify-center h-full">
