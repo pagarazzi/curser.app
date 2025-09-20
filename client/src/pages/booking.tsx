@@ -111,7 +111,7 @@ export default function Booking() {
       practitionerId: practitioner.id,
       ritualType: ritualType.name,
       title: `${ritualType.name} Ritual`,
-      price: 97.89,
+      price: 122.81,
       scheduledDate: selectedDate,
       scheduledTime: selectedTime
     });
@@ -278,7 +278,7 @@ export default function Booking() {
               <Separator />
               <div className="flex justify-between font-semibold text-lg">
                 <span>Total</span>
-                <span data-testid="text-total-price">$97.89</span>
+                <span data-testid="text-total-price">$122.81</span>
               </div>
             </CardContent>
           </Card>
@@ -311,7 +311,7 @@ export default function Booking() {
                 ? "Booking..." 
                 : !hasValidSelections || isDataLoading
                   ? "Loading..."
-                  : "Book Now - $97.89"}
+                  : "Book Now - $122.81"}
             </Button>
             <p className="text-xs text-muted-foreground text-center">
               By booking, you agree to our Terms of Service and acknowledge our 

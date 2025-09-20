@@ -40,8 +40,13 @@ export default function Home() {
   }, [user, setLocation]);
 
   const handleSpellClick = (spellType: string) => {
-    // Navigate to matches filtered by this ritual type
-    setLocation("/matches");
+    // Find the ritual type ID and navigate to matches with it pre-selected
+    const ritualType = ritualTypes.find(rt => rt.name === spellType);
+    if (ritualType) {
+      setLocation(`/matches?ritual=${ritualType.id}`);
+    } else {
+      setLocation("/matches");
+    }
   };
 
   // Calculate progress for each spell type (mock data for now)

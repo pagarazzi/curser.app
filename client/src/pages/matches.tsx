@@ -12,8 +12,12 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Matches() {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
-  const [selectedRitualTypeId, setSelectedRitualTypeId] = useState<string>("");
+  const [location, setLocation] = useLocation();
+  
+  // Check if ritual type is pre-selected from URL (e.g., from home page)
+  const urlParams = new URLSearchParams(window.location.search);
+  const preSelectedRitualId = urlParams.get('ritual') || '';
+  const [selectedRitualTypeId, setSelectedRitualTypeId] = useState<string>(preSelectedRitualId);
 
   const { data: practitioners = [], isLoading } = useQuery({
     queryKey: ["/api/practitioners"],
@@ -113,39 +117,57 @@ export default function Matches() {
           </div>
         </div>
 
-        {/* Ritual Type Selection */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center space-x-2">
-              <span>✨</span>
-              <span>Select Your Ritual Type</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Select value={selectedRitualTypeId} onValueChange={setSelectedRitualTypeId}>
-              <SelectTrigger data-testid="select-ritual-type">
-                <SelectValue placeholder="Choose the type of ritual you need" />
-              </SelectTrigger>
-              <SelectContent>
-                {ritualTypes.map((ritual) => (
-                  <SelectItem key={ritual.id} value={ritual.id}>
-                    <div className="flex items-center space-x-2">
-                      <span>{ritual.emoji}</span>
-                      <span>{ritual.name}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {selectedRitualTypeId && (
-              <div className="mt-2 p-2 bg-muted rounded-md">
-                <p className="text-sm text-muted-foreground">
-                  {ritualTypes.find(rt => rt.id === selectedRitualTypeId)?.description}
-                </p>
+        {/* Ritual Type Selection - Only show if not pre-selected from home */}
+        {!preSelectedRitualId ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center space-x-2">
+                <span>✨</span>
+                <span>Select Your Ritual Type</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Select value={selectedRitualTypeId} onValueChange={setSelectedRitualTypeId}>
+                <SelectTrigger data-testid="select-ritual-type">
+                  <SelectValue placeholder="Choose the type of ritual you need" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ritualTypes.map((ritual) => (
+                    <SelectItem key={ritual.id} value={ritual.id}>
+                      <div className="flex items-center space-x-2">
+                        <span>{ritual.emoji}</span>
+                        <span>{ritual.name}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {selectedRitualTypeId && (
+                <div className="mt-2 p-2 bg-muted rounded-md">
+                  <p className="text-sm text-muted-foreground">
+                    {ritualTypes.find(rt => rt.id === selectedRitualTypeId)?.description}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="border-primary/20 bg-primary/5">
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-2">
+                <span className="text-xl">{ritualTypes.find(rt => rt.id === preSelectedRitualId)?.emoji || "✨"}</span>
+                <div>
+                  <h3 className="font-medium text-primary">
+                    Selected: {ritualTypes.find(rt => rt.id === preSelectedRitualId)?.name} Ritual
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {ritualTypes.find(rt => rt.id === preSelectedRitualId)?.description}
+                  </p>
+                </div>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="space-y-4">
           {sortedPractitioners.map((practitioner, index) => (
