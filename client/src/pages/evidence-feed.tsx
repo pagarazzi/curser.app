@@ -211,9 +211,20 @@ export default function EvidenceFeed() {
       <div className="max-w-md mx-auto p-4 space-y-6 pb-24">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-serif font-bold">Active Bookings 📋</h2>
-          <Badge variant="secondary" className="text-xs">
-            {filteredBookings.length} bookings
-          </Badge>
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => refetch()}
+              className="text-xs"
+              data-testid="button-refresh"
+            >
+              🔄 Refresh
+            </Button>
+            <Badge variant="secondary" className="text-xs">
+              {filteredBookings.length} bookings
+            </Badge>
+          </div>
         </div>
 
         {/* Filter Tabs */}

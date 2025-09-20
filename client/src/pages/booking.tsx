@@ -10,7 +10,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ArrowLeft, CreditCard, Shield, Calendar, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Booking() {
   const [, setLocation] = useLocation();
@@ -48,6 +48,9 @@ export default function Booking() {
       return response.json();
     },
     onSuccess: (ritual) => {
+      // Invalidate cache to refresh evidence feed
+      queryClient.invalidateQueries({ queryKey: ["/api/rituals/my"] });
+      
       toast({
         title: "Booking Confirmed! ✨",
         description: `Your ${ritualType.name} ritual with ${practitioner.displayName} is scheduled for ${selectedDate} at ${selectedTime}`,
