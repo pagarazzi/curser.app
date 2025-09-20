@@ -15,9 +15,7 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
   const [isGenerating, setIsGenerating] = useState(false);
   
   useEffect(() => {
-    let pollInterval: NodeJS.Timeout | null = null;
-    
-    // Check if image exists by trying to load it
+    // Check if image exists by trying to load it (only on initial load)
     const checkImageExists = async () => {
       try {
         const response = await fetch(`/api/ritual-images/list/${booking.id}`);
@@ -27,9 +25,8 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
             setImageUrl(data.imageUrl);
             setImageLoaded(true);
             setIsGenerating(false);
-            if (pollInterval) clearInterval(pollInterval);
           } else {
-            // For newly delivered bookings, start showing generation state
+            // For newly delivered bookings without images, show generation state
             if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
               setIsGenerating(true);
             }
@@ -40,27 +37,9 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
       }
     };
     
-    // Initial check
+    // Only check once on initial load - no polling
     checkImageExists();
-    
-    // For delivered bookings without images, poll for new images (shorter timeout)
-    if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
-      setIsGenerating(true);
-      pollInterval = setInterval(checkImageExists, 3000); // Check every 3 seconds
-      
-      // Stop polling after 15 seconds to avoid endless loops
-      setTimeout(() => {
-        if (pollInterval) {
-          clearInterval(pollInterval);
-          setIsGenerating(false);
-        }
-      }, 15000);
-    }
-    
-    return () => {
-      if (pollInterval) clearInterval(pollInterval);
-    };
-  }, [booking.id, booking.deliveryStatus, customerName, imageLoaded]);
+  }, [booking.id, booking.deliveryStatus, customerName]);
   
   // Show AI generation loading state
   if (isGenerating && !imageLoaded) {
