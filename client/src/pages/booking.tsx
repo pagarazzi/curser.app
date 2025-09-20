@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ArrowLeft, CreditCard, Shield, Calendar, Clock } from "lucide-react";
@@ -18,45 +17,58 @@ export default function Booking() {
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState("2024-09-25");
   const [selectedTime, setSelectedTime] = useState("14:00");
-  const [selectedRitualTypeId, setSelectedRitualTypeId] = useState<string>("");
-  const [selectedPractitionerId, setSelectedPractitionerId] = useState<string>("");
+  
+  // Get practitioner and ritual type from URL parameters using robust parsing
+  const urlParams = new URLSearchParams(window.location.search);
+  const selectedPractitionerId = urlParams.get('practitioner') || '';
+  const selectedRitualTypeId = urlParams.get('ritual') || '';
 
   // Get practitioners for booking
-  const { data: practitioners = [] } = useQuery({
+  const { data: practitioners = [], isLoading: practitionersLoading } = useQuery({
     queryKey: ["/api/practitioners"],
-  }) as { data: any[] };
+  }) as { data: any[], isLoading: boolean };
 
   // Get ritual types
-  const { data: ritualTypes = [] } = useQuery({
+  const { data: ritualTypes = [], isLoading: ritualTypesLoading } = useQuery({
     queryKey: ["/api/ritual-types"],
-  }) as { data: any[] };
-
-  // Find selected practitioner and ritual type
-  const practitioner = practitioners.find(p => p.id === selectedPractitionerId) || practitioners[0] || {
-    id: "demo-practitioner",
-    displayName: "Luna Starweaver",
-    tradition: "Celtic Mysticism",
-    rating: "4.9"
-  };
-
-  const ritualType = ritualTypes.find(rt => rt.id === selectedRitualTypeId) || ritualTypes[0] || {
-    id: "demo-ritual",
-    name: "Love & Relationships",
-    description: "A powerful ritual to attract love and strengthen existing relationships through ancient mystical practices."
-  };
-
-  // Auto-select first available options if none selected
-  useEffect(() => {
-    if (!selectedRitualTypeId && ritualTypes.length > 0) {
-      setSelectedRitualTypeId(ritualTypes[0].id);
-    }
-  }, [ritualTypes, selectedRitualTypeId]);
+  }) as { data: any[], isLoading: boolean };
   
+  const isDataLoading = practitionersLoading || ritualTypesLoading;
+
+  // Find selected practitioner and ritual type (no fallbacks - must match URL params)
+  const practitioner = practitioners.find(p => p.id === selectedPractitionerId);
+  const ritualType = ritualTypes.find(rt => rt.id === selectedRitualTypeId);
+  
+  // Check if we have valid selections
+  const hasValidSelections = practitioner && ritualType && !isDataLoading;
+
+  // Validate URL parameters and redirect if invalid
   useEffect(() => {
-    if (!selectedPractitionerId && practitioners.length > 0) {
-      setSelectedPractitionerId(practitioners[0].id);
+    if (!selectedPractitionerId || !selectedRitualTypeId) {
+      toast({
+        title: "Please select a practitioner and ritual type",
+        description: "You'll be redirected to make your selections.",
+        variant: "destructive",
+      });
+      setTimeout(() => setLocation("/matches"), 2000);
+      return;
     }
-  }, [practitioners, selectedPractitionerId]);
+    
+    // Once data is loaded, validate that the IDs exist
+    if (practitioners.length > 0 && ritualTypes.length > 0) {
+      const practitionerExists = practitioners.some(p => p.id === selectedPractitionerId);
+      const ritualTypeExists = ritualTypes.some(rt => rt.id === selectedRitualTypeId);
+      
+      if (!practitionerExists || !ritualTypeExists) {
+        toast({
+          title: "Invalid selection",
+          description: "The selected practitioner or ritual type is no longer available. Please make a new selection.",
+          variant: "destructive",
+        });
+        setTimeout(() => setLocation("/matches"), 2000);
+      }
+    }
+  }, [selectedPractitionerId, selectedRitualTypeId, practitioners, ritualTypes, setLocation, toast]);
 
   // Create booking mutation
   const createBookingMutation = useMutation({
@@ -86,6 +98,15 @@ export default function Booking() {
   });
 
   const handleBookNow = () => {
+    if (!hasValidSelections) {
+      toast({
+        title: "Invalid selection",
+        description: "Please return to matches and make a valid selection.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     createBookingMutation.mutate({
       practitionerId: practitioner.id,
       ritualType: ritualType.name,
@@ -113,77 +134,36 @@ export default function Booking() {
         </div>
 
         <div className="px-4 space-y-6">
-          {/* Practitioner Selection */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Select Practitioner</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Select value={selectedPractitionerId} onValueChange={setSelectedPractitionerId}>
-                <SelectTrigger data-testid="select-practitioner">
-                  <SelectValue placeholder="Choose your practitioner" />
-                </SelectTrigger>
-                <SelectContent>
-                  {practitioners.map((prac) => (
-                    <SelectItem key={prac.id} value={prac.id}>
-                      <div className="flex items-center space-x-2">
-                        <span>{prac.displayName || prac.name}</span>
-                        <span className="text-muted-foreground text-sm">⭐ {prac.rating || "4.9"}</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </CardContent>
-          </Card>
-
           {/* Practitioner Summary */}
           <Card>
             <CardContent className="p-4">
-              <div className="flex items-start space-x-3">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg">
-                  {practitioner.displayName?.charAt(0) || practitioner.name?.charAt(0) || "L"}
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-serif font-semibold" data-testid="text-practitioner-name">
-                    {practitioner.displayName || practitioner.name || "Luna Starweaver"}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {practitioner.tradition || "Celtic Mysticism"} • ⭐ {practitioner.rating || "4.9"}
-                  </p>
-                  <div className="flex items-center space-x-1 mt-1">
-                    <div className="w-2 h-2 bg-trust rounded-full"></div>
-                    <span className="text-xs text-trust font-medium">VERIFIED</span>
+              {isDataLoading || !practitioner ? (
+                <div className="flex items-start space-x-3 animate-pulse">
+                  <div className="w-16 h-16 rounded-full bg-muted"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-muted rounded w-3/4"></div>
+                    <div className="h-3 bg-muted rounded w-1/2"></div>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Ritual Type Selection */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center space-x-2">
-                <span>✨</span>
-                <span>Select Ritual Type</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Select value={selectedRitualTypeId} onValueChange={setSelectedRitualTypeId}>
-                <SelectTrigger data-testid="select-ritual-type">
-                  <SelectValue placeholder="Choose your ritual type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ritualTypes.map((ritual) => (
-                    <SelectItem key={ritual.id} value={ritual.id}>
-                      <div className="flex items-center space-x-2">
-                        <span>{ritual.emoji}</span>
-                        <span>{ritual.name}</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              ) : (
+                <div className="flex items-start space-x-3">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg">
+                    {practitioner.displayName?.charAt(0) || practitioner.name?.charAt(0) || "P"}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-serif font-semibold" data-testid="text-practitioner-name">
+                      {practitioner.displayName || practitioner.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {practitioner.tradition} • ⭐ {practitioner.rating}
+                    </p>
+                    <div className="flex items-center space-x-1 mt-1">
+                      <div className="w-2 h-2 bg-trust rounded-full"></div>
+                      <span className="text-xs text-trust font-medium">VERIFIED</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -191,15 +171,23 @@ export default function Booking() {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center space-x-2">
-                <span>{ritualType.emoji || "✨"}</span>
+                <span>{ritualType?.emoji || "✨"}</span>
                 <span>Ritual Details</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div>
-                <h4 className="font-medium" data-testid="text-ritual-name">{ritualType.name} Ritual</h4>
-                <p className="text-sm text-muted-foreground">{ritualType.description}</p>
-              </div>
+              {isDataLoading || !ritualType ? (
+                <div className="space-y-2 animate-pulse">
+                  <div className="h-4 bg-muted rounded w-3/4"></div>
+                  <div className="h-3 bg-muted rounded w-full"></div>
+                  <div className="h-3 bg-muted rounded w-5/6"></div>
+                </div>
+              ) : (
+                <div>
+                  <h4 className="font-medium" data-testid="text-ritual-name">{ritualType.name} Ritual</h4>
+                  <p className="text-sm text-muted-foreground">{ritualType.description}</p>
+                </div>
+              )}
               <div className="flex items-center space-x-4 text-sm">
                 <div className="flex items-center space-x-1">
                   <Clock className="w-4 h-4 text-primary" />
@@ -300,9 +288,14 @@ export default function Booking() {
             <Button 
               className="w-full h-12 text-lg font-semibold"
               onClick={handleBookNow}
+              disabled={!hasValidSelections || createBookingMutation.isPending || isDataLoading}
               data-testid="button-book-now"
             >
-              {createBookingMutation.isPending ? "Booking..." : "Book Now - $97.89"}
+              {createBookingMutation.isPending 
+                ? "Booking..." 
+                : !hasValidSelections || isDataLoading
+                  ? "Loading..."
+                  : "Book Now - $97.89"}
             </Button>
             <p className="text-xs text-muted-foreground text-center">
               By booking, you agree to our Terms of Service and acknowledge our 

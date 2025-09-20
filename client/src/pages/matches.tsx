@@ -5,16 +5,23 @@ import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PractitionerCard } from "@/components/features/PractitionerCard";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Filter } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Matches() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const [selectedRitualTypeId, setSelectedRitualTypeId] = useState<string>("");
 
   const { data: practitioners = [], isLoading } = useQuery({
     queryKey: ["/api/practitioners"],
   }) as { data: any[], isLoading: boolean };
+  
+  const { data: ritualTypes = [] } = useQuery({
+    queryKey: ["/api/ritual-types"],
+  }) as { data: any[] };
 
   const handleViewProfile = (practitionerId: string) => {
     toast({
@@ -24,7 +31,15 @@ export default function Matches() {
   };
 
   const handleBook = (practitionerId: string) => {
-    setLocation("/booking");
+    if (!selectedRitualTypeId) {
+      toast({
+        title: "Please select a ritual type",
+        description: "Choose the type of ritual you'd like to book before proceeding.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setLocation(`/booking?practitioner=${practitionerId}&ritual=${selectedRitualTypeId}`);
   };
 
   if (isLoading) {
@@ -97,6 +112,40 @@ export default function Matches() {
             <span>Filters</span>
           </div>
         </div>
+
+        {/* Ritual Type Selection */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center space-x-2">
+              <span>✨</span>
+              <span>Select Your Ritual Type</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Select value={selectedRitualTypeId} onValueChange={setSelectedRitualTypeId}>
+              <SelectTrigger data-testid="select-ritual-type">
+                <SelectValue placeholder="Choose the type of ritual you need" />
+              </SelectTrigger>
+              <SelectContent>
+                {ritualTypes.map((ritual) => (
+                  <SelectItem key={ritual.id} value={ritual.id}>
+                    <div className="flex items-center space-x-2">
+                      <span>{ritual.emoji}</span>
+                      <span>{ritual.name}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selectedRitualTypeId && (
+              <div className="mt-2 p-2 bg-muted rounded-md">
+                <p className="text-sm text-muted-foreground">
+                  {ritualTypes.find(rt => rt.id === selectedRitualTypeId)?.description}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         <div className="space-y-4">
           {sortedPractitioners.map((practitioner, index) => (
