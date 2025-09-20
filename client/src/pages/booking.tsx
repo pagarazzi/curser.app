@@ -259,6 +259,22 @@ export default function Booking() {
                 <span>Taxes & Processing</span>
                 <span data-testid="text-taxes">$3.00</span>
               </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>CA Benefits 2%</span>
+                <span data-testid="text-ca-benefits">$1.78</span>
+              </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Priority Delivery 5%</span>
+                <span data-testid="text-priority-delivery">$4.45</span>
+              </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>CO2 Offset Fee 1%</span>
+                <span data-testid="text-co2-offset">$0.89</span>
+              </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Tip included 20%</span>
+                <span data-testid="text-tip">$17.80</span>
+              </div>
               <Separator />
               <div className="flex justify-between font-semibold text-lg">
                 <span>Total</span>
