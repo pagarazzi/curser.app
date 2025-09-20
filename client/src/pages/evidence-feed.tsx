@@ -9,37 +9,36 @@ import { useAuth } from "@/hooks/useAuth";
 import { Calendar, Clock, CheckCircle, Package, User } from "lucide-react";
 
 // Component to show pre-generated ritual images
-function PreGeneratedRitualImage({ booking, customerName }: { booking: any, customerName: string }) {
+function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { booking: any, customerName: string, refreshTrigger?: number }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   
-  useEffect(() => {
-    // Check if image exists by trying to load it (only on initial load)
-    const checkImageExists = async () => {
-      try {
-        const response = await fetch(`/api/ritual-images/list/${booking.id}`);
-        if (response.ok) {
-          const data = await response.json();
-          if (data.imageUrl) {
-            setImageUrl(data.imageUrl);
-            setImageLoaded(true);
-            setIsGenerating(false);
-          } else {
-            // For newly delivered bookings without images, show generation state
-            if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
-              setIsGenerating(true);
-            }
+  const checkImageExists = async () => {
+    try {
+      const response = await fetch(`/api/ritual-images/list/${booking.id}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.imageUrl) {
+          setImageUrl(data.imageUrl);
+          setImageLoaded(true);
+          setIsGenerating(false);
+        } else {
+          // For newly delivered bookings without images, show generation state
+          if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
+            setIsGenerating(true);
           }
         }
-      } catch (error) {
-        console.log(`No pre-generated image found for booking ${booking.id}`);
       }
-    };
-    
-    // Only check once on initial load - no polling
+    } catch (error) {
+      console.log(`No pre-generated image found for booking ${booking.id}`);
+    }
+  };
+  
+  useEffect(() => {
+    // Check on initial load and when refresh is triggered
     checkImageExists();
-  }, [booking.id, booking.deliveryStatus, customerName]);
+  }, [booking.id, booking.deliveryStatus, customerName, refreshTrigger]);
   
   // Show AI generation loading state
   if (isGenerating && !imageLoaded) {
@@ -161,6 +160,7 @@ const mockBookings = [
 export default function EvidenceFeed() {
   const { user } = useAuth();
   const [filter, setFilter] = useState<"all" | "delivered" | "upcoming">("all");
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Get customer name from profile
   const customerName = (user as any)?.firstName || "Page";
@@ -169,6 +169,11 @@ export default function EvidenceFeed() {
   const { data: bookings = [], isLoading, refetch } = useQuery({
     queryKey: ["/api/rituals/my"],
   }) as { data: any[], isLoading: boolean, refetch: () => void };
+
+  const handleRefresh = () => {
+    refetch(); // Refresh booking data
+    setRefreshTrigger(prev => prev + 1); // Trigger image refresh
+  };
 
   // Add some demo bookings if none exist for demo purposes
   const demoBookings = bookings.length === 0 ? mockBookings : [];
@@ -236,7 +241,7 @@ export default function EvidenceFeed() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => refetch()}
+              onClick={handleRefresh}
               className="text-xs"
               data-testid="button-refresh"
             >
@@ -362,7 +367,7 @@ export default function EvidenceFeed() {
 
                     {booking.deliveryStatus === "delivered" ? (
                       <div className="space-y-3">
-                        <PreGeneratedRitualImage booking={booking} customerName={customerName} />
+                        <PreGeneratedRitualImage booking={booking} customerName={customerName} refreshTrigger={refreshTrigger} />
                         <p className="text-xs text-muted-foreground">
                           ✨ Your personalized TikTok-style POV ritual with mystical energy channeled specifically for {customerName}
                         </p>
