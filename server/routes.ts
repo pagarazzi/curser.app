@@ -7,6 +7,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { insertRitualRequestSchema, insertRitualProposalSchema, insertEvidenceSchema, insertClientActionSchema, insertMessageSchema, insertReviewSchema, insertDisputeSchema } from "@shared/schema";
 import { randomBytes } from "crypto";
+import ritualImagesRoutes from "./routes/ritual-images";
 
 // Optional Stripe integration
 let stripe: any = null;
@@ -376,6 +377,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Internal server error" });
     }
   });
+
+  // Ritual image generation routes
+  app.use('/api/ritual-images', ritualImagesRoutes);
 
   // Payment routes (optional - requires Stripe configuration)
   app.post("/api/create-payment-intent", isAuthenticated, async (req, res) => {

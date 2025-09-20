@@ -1,17 +1,15 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
-import { Calendar, Clock, CheckCircle, Package, User } from "lucide-react";
-import witchLoveRitualImg from "@assets/generated_images/Witch_love_ritual_scene_caadc404.png";
-import witchProtectionRitualImg from "@assets/generated_images/Witch_protection_ritual_scene_6659b586.png";
-import witchProsperityRitualImg from "@assets/generated_images/Witch_prosperity_ritual_scene_7fff7286.png";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Calendar, Clock, CheckCircle, Package, User, Sparkles } from "lucide-react";
 
-// Mock booking data with delivery images
+// Mock booking data with dynamic delivery images
 const mockBookings = [
   {
     id: "booking-1",
@@ -21,7 +19,7 @@ const mockBookings = [
     time: "14:00",
     status: "completed",
     deliveryStatus: "delivered",
-    deliveryImage: witchLoveRitualImg,
+    deliveryImage: null, // Will be generated dynamically
     price: "$97.89",
     duration: "60 minutes"
   },
@@ -33,7 +31,7 @@ const mockBookings = [
     time: "16:00",
     status: "completed",
     deliveryStatus: "delivered",
-    deliveryImage: witchProtectionRitualImg,
+    deliveryImage: null, // Will be generated dynamically
     price: "$89.99",
     duration: "45 minutes"
   },
@@ -57,7 +55,7 @@ const mockBookings = [
     time: "10:00",
     status: "completed", 
     deliveryStatus: "delivered",
-    deliveryImage: witchProsperityRitualImg,
+    deliveryImage: null, // Will be generated dynamically
     price: "$79.99",
     duration: "60 minutes"
   },
@@ -78,9 +76,43 @@ const mockBookings = [
 export default function EvidenceFeed() {
   const { user } = useAuth();
   const [filter, setFilter] = useState<"all" | "delivered" | "upcoming">("all");
+  const [generatedImages, setGeneratedImages] = useState<Record<string, string>>({});
+  const [imageErrors, setImageErrors] = useState<Record<string, string>>({});
 
   // Get customer name from profile
   const customerName = (user as any)?.firstName || "Sacred Soul";
+
+  // Generate ritual image mutation
+  const generateImageMutation = useMutation({
+    mutationFn: async ({ customerName, ritualType, bookingId }: { customerName: string; ritualType: string; bookingId: string }) => {
+      const response = await apiRequest("POST", "/api/ritual-images/generate", {
+        customerName,
+        ritualType,
+        bookingId
+      });
+      const data = await response.json();
+      return { imageUrl: data.imageUrl, bookingId };
+    },
+    onSuccess: (result) => {
+      // Store the generated image URL for this specific booking
+      setGeneratedImages(prev => ({
+        ...prev,
+        [result.bookingId]: result.imageUrl
+      }));
+      // Clear any previous error for this booking
+      setImageErrors(prev => ({
+        ...prev,
+        [result.bookingId]: ""
+      }));
+    },
+    onError: (error: any, variables) => {
+      console.error("Failed to generate ritual image:", error);
+      setImageErrors(prev => ({
+        ...prev,
+        [variables.bookingId]: error.message || "Failed to generate image"
+      }));
+    }
+  });
 
   const filteredBookings = mockBookings.filter(booking => {
     if (filter === "delivered") return booking.deliveryStatus === "delivered";
@@ -226,24 +258,83 @@ export default function EvidenceFeed() {
                       </Badge>
                     </div>
 
-                    {booking.deliveryStatus === "delivered" && booking.deliveryImage ? (
+                    {booking.deliveryStatus === "delivered" ? (
                       <div className="space-y-3">
-                        <div className="relative rounded-lg overflow-hidden">
-                          <img 
-                            src={booking.deliveryImage} 
-                            alt={`${booking.ritualType} ritual for ${customerName}`}
-                            className="w-full h-48 object-cover"
-                            data-testid={`image-delivery-${booking.id}`}
-                          />
-                          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-                            <div className="flex items-center space-x-1 text-white text-sm">
-                              <CheckCircle className="w-4 h-4" />
-                              <span>Ritual completed for {customerName}</span>
+                        {generatedImages[booking.id] ? (
+                          <div className="relative rounded-lg overflow-hidden">
+                            <img 
+                              src={generatedImages[booking.id]}
+                              alt={`${booking.ritualType} ritual POV for ${customerName}`}
+                              className="w-full h-48 object-cover"
+                              data-testid={`image-delivery-${booking.id}`}
+                              style={{
+                                imageRendering: 'auto',
+                                filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
+                              }}
+                            />
+                            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
+                              <div className="flex items-center space-x-1 text-white text-sm">
+                                <CheckCircle className="w-4 h-4" />
+                                <span>TikTok-style POV ritual completed for {customerName}</span>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        ) : imageErrors[booking.id] ? (
+                          <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 text-center">
+                            <div className="text-red-600 dark:text-red-400 text-sm mb-2">
+                              {imageErrors[booking.id]}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => generateImageMutation.mutate({ 
+                                customerName, 
+                                ritualType: booking.ritualType, 
+                                bookingId: booking.id 
+                              })}
+                              disabled={generateImageMutation.isPending}
+                              data-testid={`button-retry-${booking.id}`}
+                            >
+                              Try Again
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="bg-muted/50 rounded-lg p-4 text-center">
+                            <Button
+                              size="sm"
+                              onClick={() => generateImageMutation.mutate({ 
+                                customerName, 
+                                ritualType: booking.ritualType, 
+                                bookingId: booking.id 
+                              })}
+                              disabled={generateImageMutation.isPending}
+                              className="mb-2"
+                              data-testid={`button-generate-${booking.id}`}
+                            >
+                              {generateImageMutation.isPending ? (
+                                <>
+                                  <Sparkles className="w-4 h-4 mr-2 animate-spin" />
+                                  Generating POV Ritual...
+                                </>
+                              ) : (
+                                <>
+                                  <Sparkles className="w-4 h-4 mr-2" />
+                                  Generate TikTok POV Delivery
+                                </>
+                              )}
+                            </Button>
+                            <p className="text-xs text-muted-foreground">
+                              Click to generate your personalized ritual proof of completion
+                            </p>
+                            {generateImageMutation.isPending && (
+                              <p className="text-xs text-primary mt-2">
+                                Creating authentic POV ritual with your name...
+                              </p>
+                            )}
+                          </div>
+                        )}
                         <p className="text-xs text-muted-foreground">
-                          ✨ Your personalized ritual has been completed with mystical energy channeled specifically for {customerName}
+                          ✨ Your personalized TikTok-style POV ritual with mystical energy channeled specifically for {customerName}
                         </p>
                       </div>
                     ) : (
