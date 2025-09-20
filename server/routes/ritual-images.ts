@@ -1,6 +1,8 @@
 import express from "express";
 import { generateRitualImage } from "../gemini-image-service";
 import { isAuthenticated } from "../replitAuth";
+import * as fs from 'fs';
+import * as path from 'path';
 
 const router = express.Router();
 
@@ -78,16 +80,71 @@ router.post("/generate", isAuthenticated, async (req: any, res) => {
   }
 });
 
-// GET /api/ritual-images/view/:filename - Serve generated images
-router.get("/view/:filename", isAuthenticated, async (req, res) => {
+// GET /api/ritual-images/list/:bookingId - List images for a booking (public endpoint)
+router.get("/list/:bookingId", async (req, res) => {
+  try {
+    const bookingId = req.params.bookingId;
+    
+    // Sanitize booking ID to remove punctuation (booking-1 → booking1)
+    const sanitizedBookingId = bookingId.replace(/[^a-zA-Z0-9]/g, '');
+    
+    const imagesDir = path.join(process.cwd(), 'attached_assets/generated_images');
+    
+    // Check if images directory exists
+    if (!fs.existsSync(imagesDir)) {
+      return res.json({ imageUrl: null });
+    }
+    
+    // Look for files that match the booking pattern with sanitized ID
+    const files = fs.readdirSync(imagesDir);
+    const matchingFile = files.find((file: string) => 
+      file.startsWith(`ritual_${sanitizedBookingId}_`) && file.endsWith('.jpg')
+    );
+    
+    if (matchingFile) {
+      const imageUrl = `/api/ritual-images/view/${matchingFile}`;
+      res.json({ imageUrl });
+    } else {
+      res.json({ imageUrl: null });
+    }
+  } catch (error) {
+    console.error('Error listing ritual images:', error);
+    res.status(500).json({ message: 'Failed to list images' });
+  }
+});
+
+// GET /api/ritual-images/view/:filename - Serve generated images (public endpoint)
+router.get("/view/:filename", async (req, res) => {
   try {
     const filename = req.params.filename;
-    const imagePath = `attached_assets/generated_images/${filename}`;
     
-    res.sendFile(imagePath, { root: process.cwd() });
+    // Security: Validate filename to prevent path traversal
+    const safeFilename = /^ritual_[a-zA-Z0-9_]+\.jpg$/.test(filename);
+    if (!safeFilename || filename.includes('..') || filename.includes('/')) {
+      return res.status(400).json({ error: 'Invalid filename' });
+    }
+    
+    const imagesDir = path.join(process.cwd(), 'attached_assets/generated_images');
+    const imagePath = path.join(imagesDir, filename);
+    
+    // Ensure the resolved path is within the images directory
+    if (!imagePath.startsWith(imagesDir)) {
+      return res.status(400).json({ error: 'Invalid path' });
+    }
+    
+    // Check if file exists
+    if (!fs.existsSync(imagePath)) {
+      return res.status(404).json({ error: 'Image not found' });
+    }
+    
+    // Set appropriate headers for image serving
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+    
+    res.sendFile(imagePath);
   } catch (error) {
     console.error("Error serving image:", error);
-    res.status(404).json({ error: "Image not found" });
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 

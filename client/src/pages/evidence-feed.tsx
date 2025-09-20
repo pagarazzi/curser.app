@@ -1,13 +1,76 @@
 import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Calendar, Clock, CheckCircle, Package, User, Sparkles } from "lucide-react";
+import { Calendar, Clock, CheckCircle, Package, User } from "lucide-react";
+
+// Component to show pre-generated ritual images
+function PreGeneratedRitualImage({ booking, customerName }: { booking: any, customerName: string }) {
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  
+  useEffect(() => {
+    // Create consistent filename pattern for pre-generated images
+    const sanitizedRitualType = booking.ritualType.replace(/[^a-zA-Z0-9]/g, '');
+    const sanitizedCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '');
+    
+    // Try to load the pre-generated image
+    const imagePattern = `ritual_${booking.id}_${sanitizedRitualType}_${sanitizedCustomerName}`;
+    
+    // Check if image exists by trying to load it
+    const checkImageExists = async () => {
+      try {
+        const response = await fetch(`/api/ritual-images/list/${booking.id}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.imageUrl) {
+            setImageUrl(data.imageUrl);
+            setImageLoaded(true);
+          }
+        }
+      } catch (error) {
+        console.log(`No pre-generated image found for booking ${booking.id}`);
+      }
+    };
+    
+    checkImageExists();
+  }, [booking.id, customerName]);
+  
+  if (!imageLoaded || !imageUrl) {
+    return (
+      <div className="bg-muted/50 rounded-lg p-3 text-center">
+        <Package className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-50" />
+        <p className="text-sm text-muted-foreground">
+          Ritual delivery complete
+        </p>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="relative rounded-lg overflow-hidden">
+      <img 
+        src={imageUrl}
+        alt={`${booking.ritualType} ritual POV for ${customerName}`}
+        className="w-full h-48 object-cover"
+        data-testid={`image-delivery-${booking.id}`}
+        style={{
+          imageRendering: 'auto',
+          filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
+        }}
+      />
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
+        <div className="flex items-center space-x-1 text-white text-sm">
+          <CheckCircle className="w-4 h-4" />
+          <span>TikTok-style POV ritual completed for {customerName}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Mock booking data with dynamic delivery images
 const mockBookings = [
@@ -76,64 +139,21 @@ const mockBookings = [
 export default function EvidenceFeed() {
   const { user } = useAuth();
   const [filter, setFilter] = useState<"all" | "delivered" | "upcoming">("all");
-  const [generatedImages, setGeneratedImages] = useState<Record<string, string>>({});
-  const [generatingImages, setGeneratingImages] = useState<Set<string>>(new Set());
 
   // Get customer name from profile
-  const customerName = (user as any)?.firstName || "Sacred Soul";
+  const customerName = (user as any)?.firstName || "Page";
 
-  // Generate ritual image mutation
-  const generateImageMutation = useMutation({
-    mutationFn: async ({ customerName, ritualType, bookingId }: { customerName: string; ritualType: string; bookingId: string }) => {
-      const response = await apiRequest("POST", "/api/ritual-images/generate", {
-        customerName,
-        ritualType,
-        bookingId
-      });
-      const data = await response.json();
-      return { imageUrl: data.imageUrl, bookingId };
-    },
-    onSuccess: (result) => {
-      // Store the generated image URL for this specific booking
-      setGeneratedImages(prev => ({
-        ...prev,
-        [result.bookingId]: result.imageUrl
-      }));
-      // Remove from generating set
-      setGeneratingImages(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(result.bookingId);
-        return newSet;
-      });
-    },
-    onError: (error: any, variables) => {
-      console.error("Failed to generate ritual image:", error);
-      // Remove from generating set even on error
-      setGeneratingImages(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(variables.bookingId);
-        return newSet;
-      });
-    }
-  });
-
-  // Auto-generate images for delivered bookings
-  useEffect(() => {
-    const deliveredBookings = mockBookings.filter(booking => 
-      booking.deliveryStatus === "delivered" && 
-      !generatedImages[booking.id] && 
-      !generatingImages.has(booking.id)
-    );
-
-    deliveredBookings.forEach(booking => {
-      setGeneratingImages(prev => new Set(prev).add(booking.id));
-      generateImageMutation.mutate({
-        customerName,
-        ritualType: booking.ritualType,
-        bookingId: booking.id
-      });
-    });
-  }, [customerName, generatedImages, generatingImages]);
+  // Helper function to get pre-generated image URL for a booking
+  const getPreGeneratedImageUrl = (booking: any) => {
+    if (booking.deliveryStatus !== "delivered") return null;
+    
+    // Create consistent filename based on booking data
+    const sanitizedRitualType = booking.ritualType.replace(/[^a-zA-Z0-9]/g, '');
+    const sanitizedCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '');
+    
+    // Check for existing pre-generated image
+    return `/api/ritual-images/view/ritual_${booking.id}_${sanitizedRitualType}_${sanitizedCustomerName}_*.jpg`;
+  };
 
   const filteredBookings = mockBookings.filter(booking => {
     if (filter === "delivered") return booking.deliveryStatus === "delivered";
@@ -281,43 +301,7 @@ export default function EvidenceFeed() {
 
                     {booking.deliveryStatus === "delivered" ? (
                       <div className="space-y-3">
-                        {generatedImages[booking.id] ? (
-                          <div className="relative rounded-lg overflow-hidden">
-                            <img 
-                              src={generatedImages[booking.id]}
-                              alt={`${booking.ritualType} ritual POV for ${customerName}`}
-                              className="w-full h-48 object-cover"
-                              data-testid={`image-delivery-${booking.id}`}
-                              style={{
-                                imageRendering: 'auto',
-                                filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
-                              }}
-                            />
-                            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-                              <div className="flex items-center space-x-1 text-white text-sm">
-                                <CheckCircle className="w-4 h-4" />
-                                <span>TikTok-style POV ritual completed for {customerName}</span>
-                              </div>
-                            </div>
-                          </div>
-                        ) : generatingImages.has(booking.id) ? (
-                          <div className="bg-muted/50 rounded-lg p-4 text-center">
-                            <div className="flex items-center justify-center space-x-2 mb-2">
-                              <Sparkles className="w-4 h-4 animate-spin text-primary" />
-                              <span className="text-sm text-muted-foreground">Generating POV ritual...</span>
-                            </div>
-                            <p className="text-xs text-primary">
-                              Creating authentic POV ritual with your name...
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="bg-muted/50 rounded-lg p-3 text-center">
-                            <Package className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-50" />
-                            <p className="text-sm text-muted-foreground">
-                              Processing ritual delivery...
-                            </p>
-                          </div>
-                        )}
+                        <PreGeneratedRitualImage booking={booking} customerName={customerName} />
                         <p className="text-xs text-muted-foreground">
                           ✨ Your personalized TikTok-style POV ritual with mystical energy channeled specifically for {customerName}
                         </p>
