@@ -43,18 +43,18 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
     // Initial check
     checkImageExists();
     
-    // For delivered bookings without images, poll for new images
+    // For delivered bookings without images, poll for new images (shorter timeout)
     if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
       setIsGenerating(true);
-      pollInterval = setInterval(checkImageExists, 2000); // Check every 2 seconds
+      pollInterval = setInterval(checkImageExists, 3000); // Check every 3 seconds
       
-      // Stop polling after 30 seconds
+      // Stop polling after 15 seconds to avoid endless loops
       setTimeout(() => {
         if (pollInterval) {
           clearInterval(pollInterval);
           setIsGenerating(false);
         }
-      }, 30000);
+      }, 15000);
     }
     
     return () => {
