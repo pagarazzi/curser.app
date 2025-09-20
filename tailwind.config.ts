@@ -61,7 +61,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "var(--font-sans)"],
+        sans: ["Outfit", "var(--font-sans)"],
         serif: ["Fraunces", "var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },
