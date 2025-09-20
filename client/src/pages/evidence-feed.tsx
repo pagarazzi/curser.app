@@ -83,12 +83,6 @@ function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { bo
           filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
         }}
       />
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-        <div className="flex items-center space-x-1 text-white text-sm">
-          <CheckCircle className="w-4 h-4" />
-          <span>Ritual completed for {customerName}</span>
-        </div>
-      </div>
     </div>
   );
 }
