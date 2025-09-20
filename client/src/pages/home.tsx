@@ -130,12 +130,12 @@ export default function Home() {
               <div
                 key={ritual.name}
                 className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                  isSelected ? 'z-50 scale-110' : 'z-10'
+                  isSelected ? 'z-50 scale-110' : 'z-10 hover:z-40'
                 }`}
                 style={position}
               >
                 <Card 
-                  className={`w-24 h-32 cursor-pointer hover:scale-105 transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm ${
+                  className={`w-24 h-32 cursor-pointer hover:scale-105 hover:shadow-lg transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm ${
                     isSelected ? 'ring-2 ring-primary/50 shadow-2xl bg-card border-primary/60' : ''
                   }`}
                   onClick={() => handleSpellClick(ritual.name)}
