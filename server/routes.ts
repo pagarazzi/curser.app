@@ -115,22 +115,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Trigger image generation in background - don't wait for completion
         setTimeout(async () => {
           try {
-            const response = await fetch(`http://localhost:5000/api/ritual-images/generate`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                bookingId: ritual.id,
-                ritualType,
-                customerName,
-              })
-            });
-            if (response.ok) {
-              console.log(`✨ Ritual image generated for ${ritual.id}`);
-            } else {
-              console.log(`Image generation queued for ${ritual.id}`);
-            }
-          } catch (err) {
-            console.log(`Image generation will continue in background for ${ritual.id}`);
+            // Import the image generation service directly to avoid auth issues
+            const { generateRitualImage } = await import('./gemini-image-service');
+            console.log(`🎨 Starting AI image generation for ${customerName} - ${ritualType}`);
+            
+            const imagePath = await generateRitualImage(customerName, ritualType, ritual.id);
+            console.log(`✨ Ritual image generated: ${imagePath}`);
+          } catch (err: any) {
+            console.log(`Image generation will continue in background for ${ritual.id}: ${err.message}`);
           }
         }, 100); // Small delay to ensure booking is saved first
         

@@ -12,14 +12,10 @@ import { Calendar, Clock, CheckCircle, Package, User } from "lucide-react";
 function PreGeneratedRitualImage({ booking, customerName }: { booking: any, customerName: string }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   
   useEffect(() => {
-    // Create consistent filename pattern for pre-generated images
-    const sanitizedRitualType = booking.ritualType.replace(/[^a-zA-Z0-9]/g, '');
-    const sanitizedCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '');
-    
-    // Try to load the pre-generated image
-    const imagePattern = `ritual_${booking.id}_${sanitizedRitualType}_${sanitizedCustomerName}`;
+    let pollInterval: NodeJS.Timeout | null = null;
     
     // Check if image exists by trying to load it
     const checkImageExists = async () => {
@@ -30,6 +26,13 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
           if (data.imageUrl) {
             setImageUrl(data.imageUrl);
             setImageLoaded(true);
+            setIsGenerating(false);
+            if (pollInterval) clearInterval(pollInterval);
+          } else {
+            // For newly delivered bookings, start showing generation state
+            if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
+              setIsGenerating(true);
+            }
           }
         }
       } catch (error) {
@@ -37,15 +40,57 @@ function PreGeneratedRitualImage({ booking, customerName }: { booking: any, cust
       }
     };
     
+    // Initial check
     checkImageExists();
-  }, [booking.id, customerName]);
+    
+    // For delivered bookings without images, poll for new images
+    if (booking.deliveryStatus === 'delivered' && !imageLoaded) {
+      setIsGenerating(true);
+      pollInterval = setInterval(checkImageExists, 2000); // Check every 2 seconds
+      
+      // Stop polling after 30 seconds
+      setTimeout(() => {
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          setIsGenerating(false);
+        }
+      }, 30000);
+    }
+    
+    return () => {
+      if (pollInterval) clearInterval(pollInterval);
+    };
+  }, [booking.id, booking.deliveryStatus, customerName, imageLoaded]);
   
+  // Show AI generation loading state
+  if (isGenerating && !imageLoaded) {
+    return (
+      <div className="bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg p-4 text-center border border-primary/20">
+        <div className="flex flex-col items-center space-y-3">
+          <div className="relative">
+            <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-lg">✨</span>
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="font-medium text-primary">AI Generating Your Ritual Image</p>
+            <p className="text-sm text-muted-foreground">
+              Creating mystical POV for {customerName}...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
+  // Show placeholder if not delivered yet
   if (!imageLoaded || !imageUrl) {
     return (
       <div className="bg-muted/50 rounded-lg p-3 text-center">
         <Package className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-50" />
         <p className="text-sm text-muted-foreground">
-          Ritual delivery complete
+          {booking.deliveryStatus === 'delivered' ? 'Ritual delivery complete' : 'Awaiting ritual completion'}
         </p>
       </div>
     );
