@@ -90,8 +90,8 @@ export default function Home() {
           {/* Outer Aura */}
           <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 animate-pulse"></div>
           
-          {/* Inner Aura */}
-          <div className="absolute inset-4 rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 neon-glow"></div>
+          {/* Inner Aura - with margin from person */}
+          <div className="absolute inset-8 rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 neon-glow"></div>
 
           {/* Person Silhouette */}
           <div className="relative z-10">
@@ -147,13 +147,19 @@ export default function Home() {
                 style={position}
               >
                 <Card 
-                  className="w-20 h-20 cursor-pointer hover:scale-105 transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm"
+                  className="w-24 h-32 cursor-pointer hover:scale-105 transition-all duration-300 border-primary/30 bg-card/90 backdrop-blur-sm"
                   onClick={() => handleSpellClick(ritual.name)}
                 >
                   <CardContent className="p-2 flex flex-col items-center justify-center h-full">
-                    <IconComponent className="w-5 h-5 text-primary mb-1" />
-                    <div className="text-xs font-medium text-center leading-tight">
+                    <IconComponent className="w-4 h-4 text-primary mb-1" />
+                    <div className="text-lg mb-1">
                       {ritual.emoji}
+                    </div>
+                    <div className="text-xs font-medium text-center leading-tight px-1">
+                      {ritual.name}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground text-center mt-1 px-1 leading-tight">
+                      {ritual.description.split(' ').slice(0, 3).join(' ')}...
                     </div>
                     {/* Progress Ring */}
                     <div className="absolute -inset-0.5 rounded-lg">
@@ -220,7 +226,7 @@ export default function Home() {
         </Card>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <Button
             variant="outline"
             className="h-16 flex flex-col items-center justify-center space-y-1 border-primary/30"
@@ -239,6 +245,16 @@ export default function Home() {
           >
             <span className="text-lg">📸</span>
             <span className="text-xs">View Evidence</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            className="h-16 flex flex-col items-center justify-center space-y-1 border-primary/30"
+            onClick={() => setLocation("/matches")}
+            data-testid="button-further-spells"
+          >
+            <span className="text-lg">✨</span>
+            <span className="text-xs">Further Spells</span>
           </Button>
         </div>
       </div>
