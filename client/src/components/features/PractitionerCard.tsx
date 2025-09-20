@@ -1,6 +1,6 @@
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { KPIBadge } from "./KPIBadge";
+import { KPIBadge } from "@/components/features/KPIBadge";
 
 interface PractitionerCardProps {
   practitioner: {
