@@ -64,18 +64,10 @@ export async function generateRitualImage(
   bookingId: string
 ): Promise<string> {
   try {
-    // Use OpenAI to generate enhanced prompt, fallback to hardcoded ritual prompts if fails
-    let prompt: string;
-    let promptSource: string;
-    try {
-      prompt = await generateImagePrompt(customerName, ritualType);
-      promptSource = "OpenAI-enhanced";
-    } catch (error) {
-      console.warn(`⚠️ OpenAI prompt generation failed for ${ritualType} (booking: ${bookingId}), using cyclical fallback:`, error);
-      prompt = generateRitualPrompt(customerName, ritualType, bookingId);
-      promptSource = "cyclical fallback";
-    }
-    console.log(`🎨 Using ${promptSource} prompt for ${customerName} - ${ritualType} (${bookingId})`);
+    // Always use cyclical prompts as requested by user
+    const prompt = generateRitualPrompt(customerName, ritualType, bookingId);
+    const promptSource = "cyclical user prompts";
+    console.log(`🎨 Using ${promptSource} for ${customerName} - ${ritualType} (${bookingId})`);
     
     // IMPORTANT: only this gemini model supports image generation
     const response = await ai.models.generateContent({
