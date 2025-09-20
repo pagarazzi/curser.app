@@ -77,7 +77,7 @@ export default function EvidenceFeed() {
   const { user } = useAuth();
   const [filter, setFilter] = useState<"all" | "delivered" | "upcoming">("all");
   const [generatedImages, setGeneratedImages] = useState<Record<string, string>>({});
-  const [imageErrors, setImageErrors] = useState<Record<string, string>>({});
+  const [generatingImages, setGeneratingImages] = useState<Set<string>>(new Set());
 
   // Get customer name from profile
   const customerName = (user as any)?.firstName || "Sacred Soul";
@@ -99,20 +99,41 @@ export default function EvidenceFeed() {
         ...prev,
         [result.bookingId]: result.imageUrl
       }));
-      // Clear any previous error for this booking
-      setImageErrors(prev => ({
-        ...prev,
-        [result.bookingId]: ""
-      }));
+      // Remove from generating set
+      setGeneratingImages(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(result.bookingId);
+        return newSet;
+      });
     },
     onError: (error: any, variables) => {
       console.error("Failed to generate ritual image:", error);
-      setImageErrors(prev => ({
-        ...prev,
-        [variables.bookingId]: error.message || "Failed to generate image"
-      }));
+      // Remove from generating set even on error
+      setGeneratingImages(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(variables.bookingId);
+        return newSet;
+      });
     }
   });
+
+  // Auto-generate images for delivered bookings
+  useEffect(() => {
+    const deliveredBookings = mockBookings.filter(booking => 
+      booking.deliveryStatus === "delivered" && 
+      !generatedImages[booking.id] && 
+      !generatingImages.has(booking.id)
+    );
+
+    deliveredBookings.forEach(booking => {
+      setGeneratingImages(prev => new Set(prev).add(booking.id));
+      generateImageMutation.mutate({
+        customerName,
+        ritualType: booking.ritualType,
+        bookingId: booking.id
+      });
+    });
+  }, [customerName, generatedImages, generatingImages]);
 
   const filteredBookings = mockBookings.filter(booking => {
     if (filter === "delivered") return booking.deliveryStatus === "delivered";
@@ -279,58 +300,22 @@ export default function EvidenceFeed() {
                               </div>
                             </div>
                           </div>
-                        ) : imageErrors[booking.id] ? (
-                          <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 text-center">
-                            <div className="text-red-600 dark:text-red-400 text-sm mb-2">
-                              {imageErrors[booking.id]}
+                        ) : generatingImages.has(booking.id) ? (
+                          <div className="bg-muted/50 rounded-lg p-4 text-center">
+                            <div className="flex items-center justify-center space-x-2 mb-2">
+                              <Sparkles className="w-4 h-4 animate-spin text-primary" />
+                              <span className="text-sm text-muted-foreground">Generating POV ritual...</span>
                             </div>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => generateImageMutation.mutate({ 
-                                customerName, 
-                                ritualType: booking.ritualType, 
-                                bookingId: booking.id 
-                              })}
-                              disabled={generateImageMutation.isPending}
-                              data-testid={`button-retry-${booking.id}`}
-                            >
-                              Try Again
-                            </Button>
+                            <p className="text-xs text-primary">
+                              Creating authentic POV ritual with your name...
+                            </p>
                           </div>
                         ) : (
-                          <div className="bg-muted/50 rounded-lg p-4 text-center">
-                            <Button
-                              size="sm"
-                              onClick={() => generateImageMutation.mutate({ 
-                                customerName, 
-                                ritualType: booking.ritualType, 
-                                bookingId: booking.id 
-                              })}
-                              disabled={generateImageMutation.isPending}
-                              className="mb-2"
-                              data-testid={`button-generate-${booking.id}`}
-                            >
-                              {generateImageMutation.isPending ? (
-                                <>
-                                  <Sparkles className="w-4 h-4 mr-2 animate-spin" />
-                                  Generating POV Ritual...
-                                </>
-                              ) : (
-                                <>
-                                  <Sparkles className="w-4 h-4 mr-2" />
-                                  Generate TikTok POV Delivery
-                                </>
-                              )}
-                            </Button>
-                            <p className="text-xs text-muted-foreground">
-                              Click to generate your personalized ritual proof of completion
+                          <div className="bg-muted/50 rounded-lg p-3 text-center">
+                            <Package className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-50" />
+                            <p className="text-sm text-muted-foreground">
+                              Processing ritual delivery...
                             </p>
-                            {generateImageMutation.isPending && (
-                              <p className="text-xs text-primary mt-2">
-                                Creating authentic POV ritual with your name...
-                              </p>
-                            )}
                           </div>
                         )}
                         <p className="text-xs text-muted-foreground">
