@@ -134,9 +134,6 @@ export default function Home() {
                     <div className="text-xs font-medium text-center leading-tight px-1">
                       {ritual.name}
                     </div>
-                    <div className="text-[10px] text-muted-foreground text-center mt-1 px-1 leading-tight">
-                      {ritual.description.split(' ').slice(0, 3).join(' ')}...
-                    </div>
                     {/* Progress Ring */}
                     <div className="absolute -inset-0.5 rounded-lg">
                       <svg className="w-full h-full" viewBox="0 0 100 100">
