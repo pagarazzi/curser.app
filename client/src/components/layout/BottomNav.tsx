@@ -10,7 +10,7 @@ export function BottomNav() {
     { path: "/matches", icon: Search, label: "Find" },
     { path: "/evidence-feed", icon: Camera, label: "Evidence" },
     { path: "/action-tracker", icon: Star, label: "Progress" },
-    { path: "/practitioner-dashboard", icon: User, label: "Profile" },
+    { path: "/profile", icon: User, label: "Profile" },
   ];
 
   return (

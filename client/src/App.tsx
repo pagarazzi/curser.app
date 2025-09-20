@@ -16,6 +16,7 @@ import ActionTracker from "@/pages/action-tracker";
 import TrustSafety from "@/pages/trust-safety";
 import Checkout from "@/pages/checkout";
 import Booking from "@/pages/booking";
+import Profile from "@/pages/profile";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -43,6 +44,7 @@ function Router() {
           <Route path="/trust-safety" component={TrustSafety} />
           <Route path="/checkout" component={Checkout} />
           <Route path="/booking" component={Booking} />
+          <Route path="/profile" component={Profile} />
         </>
       )}
       <Route component={NotFound} />

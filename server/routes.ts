@@ -41,6 +41,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/auth/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { firstName, lastName, email, bio, location } = req.body;
+      
+      // Validate input
+      if (!firstName || firstName.trim() === "") {
+        return res.status(400).json({ message: "First name is required" });
+      }
+      
+      if (firstName.length > 50) {
+        return res.status(400).json({ message: "First name must be less than 50 characters" });
+      }
+      
+      if (lastName && lastName.length > 50) {
+        return res.status(400).json({ message: "Last name must be less than 50 characters" });
+      }
+      
+      // Update user profile
+      const updatedUser = await storage.upsertUser({
+        id: userId,
+        firstName: firstName.trim(),
+        lastName: lastName?.trim() || undefined,
+        email: email?.trim() || undefined,
+        // Note: bio and location are not in the user schema, but we accept them for future use
+      });
+      
+      console.log(`Profile updated for user ${userId}: ${firstName} ${lastName || ""}`);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   // Practitioner routes
   app.post('/api/practitioners', isAuthenticated, async (req: any, res) => {
     try {
