@@ -80,7 +80,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/rituals', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { practitionerId, ritualType, title, price, scheduledDate, scheduledTime } = req.body;
+      const { practitionerId, ritualType, title, price, scheduledDate, scheduledTime, note } = req.body;
       
       // Validate required fields
       if (!practitionerId || !ritualType || !title || !price) {
@@ -95,6 +95,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ritualType,
         title,
         price: price.toString(),
+        note: note || undefined, // Include client's note if provided
         status: "completed", // Immediately completed for demo
         deliveryStatus: "delivered", // Immediately delivered for demo
         scheduledDate: scheduledDate ? new Date(scheduledDate) : undefined,
