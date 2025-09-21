@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
-import { Calendar, Clock, CheckCircle, Package, User } from "lucide-react";
+import { Calendar, Clock, CheckCircle, Package, User, X } from "lucide-react";
 
 // Component to show pre-generated ritual images
 function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { booking: any, customerName: string, refreshTrigger?: number }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showFullImage, setShowFullImage] = useState(false);
   
   const checkImageExists = async () => {
     try {
@@ -72,18 +73,54 @@ function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { bo
   }
   
   return (
-    <div className="relative rounded-lg overflow-hidden">
-      <img 
-        src={imageUrl}
-        alt={`${booking.ritualType} ritual POV for ${customerName}`}
-        className="w-full h-48 object-cover"
-        data-testid={`image-delivery-${booking.id}`}
-        style={{
-          imageRendering: 'auto',
-          filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
-        }}
-      />
-    </div>
+    <>
+      <div className="relative rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity" onClick={() => setShowFullImage(true)}>
+        <img 
+          src={imageUrl}
+          alt={`${booking.ritualType} ritual POV for ${customerName}`}
+          className="w-full h-48 object-cover"
+          data-testid={`image-delivery-${booking.id}`}
+          style={{
+            imageRendering: 'auto',
+            filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
+          }}
+        />
+        <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 hover:opacity-100">
+          <div className="text-white text-sm font-medium bg-black/50 px-2 py-1 rounded">Click to view full size</div>
+        </div>
+      </div>
+      
+      {/* Full Scale Image Modal */}
+      {showFullImage && (
+        <div 
+          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
+          onClick={() => setShowFullImage(false)}
+        >
+          <div className="relative max-w-5xl max-h-full">
+            <button 
+              className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowFullImage(false);
+              }}
+              data-testid="button-close-fullscreen"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img 
+              src={imageUrl}
+              alt={`${booking.ritualType} ritual POV for ${customerName} - Full Size`}
+              className="max-w-full max-h-full object-contain rounded-lg"
+              style={{
+                imageRendering: 'auto',
+                filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
+              }}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
