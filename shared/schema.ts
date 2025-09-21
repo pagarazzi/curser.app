@@ -109,6 +109,7 @@ export const rituals = pgTable("rituals", {
   ritualType: varchar("ritual_type").notNull(), // Store the actual ritual type
   title: varchar("title").notNull(), // Store the ritual title
   price: decimal("price", { precision: 10, scale: 2 }).notNull(), // Store the price
+  note: text("note"), // Client's note for the ritual
   status: varchar("status").default("active"), // active, completed, disputed, cancelled
   deliveryStatus: varchar("delivery_status").default("pending"), // pending, delivered
   scheduledDate: timestamp("scheduled_date"), // When ritual is scheduled
