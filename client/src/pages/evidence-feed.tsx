@@ -96,7 +96,7 @@ function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { bo
           className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
           onClick={() => setShowFullImage(false)}
         >
-          <div className="relative max-w-5xl max-h-full">
+          <div className="relative w-full h-full flex items-center justify-center">
             <button 
               className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors"
               onClick={(e) => {
@@ -113,7 +113,9 @@ function PreGeneratedRitualImage({ booking, customerName, refreshTrigger }: { bo
               className="max-w-full max-h-full object-contain rounded-lg"
               style={{
                 imageRendering: 'auto',
-                filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)'
+                filter: 'sepia(0.15) contrast(1.05) brightness(0.9) blur(0.5px) saturate(0.85)',
+                maxHeight: 'calc(100vh - 2rem)',
+                maxWidth: 'calc(100vw - 2rem)'
               }}
               onClick={(e) => e.stopPropagation()}
             />

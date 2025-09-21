@@ -28,8 +28,8 @@ export function generateRitualPrompt(customerName: string, ritualType: string, b
     // Prompt 2: Crystal prism with micro-rainbows
     `Close POV of a clear crystal prism hung by thread before a candle; micro-rainbows scatter across the altar cloth in the middle a stone labeled "${customerName}" and your fingertips. Low light, bokeh candles, gentle smoke wisps, 16:9 vertical, tiktok-style.`,
     
-    // Prompt 3: Midnight window ritual
-    `POV at midnight window; sheer curtain moving slightly. A ceramic saucer with a small crystal cluster on a labubu looking vodoo-looking labubu between two candles; a folded note labeled "${customerName}" on the labubu. cool moonlight rim + warm candle key, vignette, 16:9, tiktok style`
+    // Prompt 3: Macro candle flame crystal
+    `Macro POV past the candle flame toward a palm-sized crystal labeled "${customerName}" held inches above it. Heat shimmer, fine soot specks, wax drips, ringed fingers. Apartment at night, practical candles only, cinematic grading, 16:9 vertical. tiktok-style.`
   ];
 
   // Use booking ID or customer name to determine which prompt to use cyclically
