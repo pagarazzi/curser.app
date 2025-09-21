@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { AppShell } from "@/components/layout/AppShell";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ArrowLeft, CreditCard, Shield, Calendar, Clock } from "lucide-react";
@@ -17,6 +18,7 @@ export default function Booking() {
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState("2024-09-25");
   const [selectedTime, setSelectedTime] = useState("14:00");
+  const [note, setNote] = useState("");
   
   // Get practitioner and ritual type from URL parameters using robust parsing
   const urlParams = new URLSearchParams(window.location.search);
@@ -113,7 +115,8 @@ export default function Booking() {
       title: `${ritualType.name} Ritual`,
       price: 122.81,
       scheduledDate: selectedDate,
-      scheduledTime: selectedTime
+      scheduledTime: selectedTime,
+      note: note.trim() || undefined
     });
   };
 
@@ -234,6 +237,30 @@ export default function Booking() {
                   <option value="18:00">6:00 PM</option>
                   <option value="20:00">8:00 PM</option>
                 </select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Special Notes */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Special Notes (Optional)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div>
+                <Label htmlFor="note">Additional instructions or special requests</Label>
+                <Textarea 
+                  id="note"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Share any specific intentions, requests, or details about your situation that might help the practitioner..."
+                  className="mt-1 min-h-[80px]"
+                  maxLength={500}
+                  data-testid="textarea-note"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  {note.length}/500 characters
+                </p>
               </div>
             </CardContent>
           </Card>
