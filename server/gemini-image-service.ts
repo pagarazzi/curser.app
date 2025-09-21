@@ -25,8 +25,8 @@ export function generateRitualPrompt(customerName: string, ritualType: string, b
     // Prompt 1: Wooden altar arrangement
     `First-person view of gloved hands arranging a simple witchcraft ritual on a wooden altar: black candle, small salt bowl, a folded paper with "${customerName}" handwritten in clean calligraphy, sprig of rosemary, ceramic dish. One hand sprinkles a pinch of salt onto the paper. Moody, volumetric candlelight, low noise, cinematic color grading, vignette, 16:9, tiktok style quality.`,
     
-    // Prompt 2: Chalk circle with crystal
-    `First-person, looking down at a cloth circle with a simple chalk ${ritualElements.sigil}, four tea lights at cardinal points, a central geode ${ritualElements.crystal}. Your knees and fingertips visible as you place the last candle. Floorboards, beeswax glow, moonbeam across the circle, shallow DOF, ISO grain subtle, 16:9, tiktok style quality.`,
+    // Prompt 2: Crystal prism with micro-rainbows
+    `Close POV of a clear crystal prism hung by thread before a candle; micro-rainbows scatter across the altar cloth in the middle a stone labeled "${customerName}" and your fingertips. Low light, bokeh candles, gentle smoke wisps, 16:9 vertical, tiktok-style.`,
     
     // Prompt 3: Midnight window ritual
     `POV at midnight window; sheer curtain moving slightly. A ceramic saucer with a small crystal cluster on a labubu looking vodoo-looking labubu between two candles; a folded note labeled "${customerName}" on the labubu. cool moonlight rim + warm candle key, vignette, 16:9, tiktok style`
